@@ -120,7 +120,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 px-0 py-4 sm:p-4 md:p-6 lg:p-8">
           {children}
         </main>
       </div>

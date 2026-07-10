@@ -93,7 +93,7 @@ export function Results({ userData, results, workoutPlan, onReset, onRecalculate
   };
 
   return (
-    <section className="min-h-screen py-20 px-4 bg-background">
+    <section className="min-h-screen py-8 sm:py-20 px-4 bg-background">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <motion.div

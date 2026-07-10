@@ -218,7 +218,7 @@ export function Hero({ onGetStarted }: HeroProps) {
           >
             <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 via-transparent to-accent/10 rounded-3xl blur-2xl opacity-60" />
 
-            <div className="relative rounded-3xl border border-border/60 bg-card/80 backdrop-blur-xl p-6 sm:p-8 shadow-elevated">
+            <div className="relative rounded-3xl border border-border/60 bg-card/80 backdrop-blur-xl p-5 sm:p-8 shadow-elevated">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
@@ -231,11 +231,11 @@ export function Hero({ onGetStarted }: HeroProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 mb-6">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
                 {previewStats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-xl bg-secondary/50 border border-border/40 p-3 text-center"
+                    className="rounded-xl bg-secondary/50 border border-border/40 p-2 sm:p-3 text-center"
                   >
                     <p className={`text-xl sm:text-2xl font-bold font-display ${stat.color}`}>
                       {stat.value}

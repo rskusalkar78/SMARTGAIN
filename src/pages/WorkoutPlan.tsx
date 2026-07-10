@@ -155,9 +155,9 @@ export function WorkoutPlan() {
         </div>
 
         <Tabs defaultValue="day-0" className="w-full">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="flex w-full overflow-x-auto justify-start md:grid md:grid-cols-7 h-auto p-1 scrollbar-none gap-1 md:gap-0">
             {workoutPlan.workouts.map((dailyWorkout, index) => (
-              <TabsTrigger key={index} value={`day-${index}`}>
+              <TabsTrigger key={index} value={`day-${index}`} className="shrink-0 md:shrink">
                 {format(parseISO(dailyWorkout.date), 'EEE')}
               </TabsTrigger>
             ))}

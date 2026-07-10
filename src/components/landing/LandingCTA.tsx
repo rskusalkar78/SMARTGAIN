@@ -22,7 +22,7 @@ export function LandingCTA({ onGetStarted }: LandingCTAProps) {
           initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4 }}
-          className="relative max-w-4xl mx-auto text-center rounded-3xl border border-primary/20 bg-card/60 backdrop-blur-xl p-10 md:p-16 shadow-elevated overflow-hidden"
+          className="relative max-w-4xl mx-auto text-center rounded-3xl border border-primary/20 bg-card/60 backdrop-blur-xl p-6 sm:p-10 md:p-16 shadow-elevated overflow-hidden"
         >
           <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-accent/10 rounded-full blur-3xl pointer-events-none" />

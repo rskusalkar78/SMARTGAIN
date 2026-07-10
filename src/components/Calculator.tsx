@@ -82,8 +82,8 @@ export function Calculator({ onCalculate, onBack, isLoading = false, error = nul
   ] as const;
 
   return (
-    <section className="min-h-screen flex items-center justify-center py-20 px-4 bg-background">
-      <div className="w-full max-w-2xl">
+    <section className="min-h-screen flex flex-col items-center justify-center py-8 sm:py-20 px-4 bg-background">
+      <div className="w-full max-w-2xl my-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
