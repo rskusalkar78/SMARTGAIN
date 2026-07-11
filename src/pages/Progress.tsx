@@ -8,6 +8,7 @@ import { useLogMeasurementMutation } from '@/hooks/useMeasurementLogging';
 import { WeightLogData, DateRangeParams } from '@/api/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, TrendingUp, Flame, Dumbbell, Calendar } from 'lucide-react';
+import AppLayout from '@/components/layout/AppLayout';
 import { TimeRangeSelector, TimeRange } from '@/components/features/TimeRangeSelector';
 
 // Lazy load heavy charting components
@@ -177,19 +178,21 @@ export function Progress() {
     .reduce((s, m) => s + (m.calories || 0), 0) / (differenceInDays(new Date(), weekStart) + 1);
 
   return (
-    <div className="space-y-8 pb-10">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Progress Tracking</h1>
-          <p className="text-gray-600">Monitor your weight, nutrition, and workouts over time</p>
+    <AppLayout>
+      <div className="space-y-8 pb-10">
+        {/* Page Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Progress Tracking</h1>
+            <p className="text-gray-600">Monitor your weight gain journey and consistency</p>
+          </div>
         </div>
-        <TimeRangeSelector value={timeRange} onChange={setTimeRange} />
-      </div>
 
-      {/* Stats Overview Cards */}
-      {activePlan && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Time Range Selector */}
+        <TimeRangeSelector value={timeRange} onChange={setTimeRange} />
+
+        {/* Overview Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Weight Progress Card */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -218,50 +221,23 @@ export function Progress() {
               <div className="text-2xl font-bold">{sessionsDone} of {planned} sessions</div>
               <p className="text-xs text-muted-foreground mt-1">Completed this week</p>
               <div className="flex justify-between mt-4">
-                {weeklyStats.map((day, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1">
-                    <span className="text-[10px] text-muted-foreground font-medium flex flex-col items-center">
-                      <span>{day.name}</span>
-                      <span className="text-[9px] opacity-70">{format(addDays(weekStart, i), 'd')}</span>
+                {weeklyStats.map((s, idx) => (
+                  <div key={idx} className="flex flex-col items-center">
+                    <span className="text-[10px] uppercase text-muted-foreground mb-1">{s.name}</span>
+                    <span className={`h-4 w-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white ${s.done ? 'bg-primary' : 'bg-muted'}`}>
+                      {s.done && '✓'}
                     </span>
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] 
-                      ${day.done ? 'bg-primary text-primary-foreground' : 'bg-muted/30 text-muted-foreground border border-dashed'}`}>
-                      {day.done ? '✓' : ''}
-                    </div>
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
 
-          {/* Nutrition Performance Card */}
+          {/* Calorie Goal Hit Rate Card */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Nutrition Tracking</CardTitle>
+              <CardTitle className="text-sm font-medium">Diet Consistency</CardTitle>
               <Flame className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{Math.round(avgCals).toLocaleString()} kcal</div>
-              <p className="text-xs text-muted-foreground mt-1">Daily average this week</p>
-              <div className="flex justify-between mt-4">
-                {weeklyStats.map((day, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1">
-                    <span className="text-[10px] text-muted-foreground font-medium">{day.name}</span>
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] 
-                      ${day.hit ? 'bg-orange-500 text-white' : 'bg-muted/30 text-muted-foreground border border-dashed'}`}>
-                      {day.hit ? '🔥' : ''}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Days Active Card */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Days Active</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{daysSinceStart}</div>
@@ -344,7 +320,7 @@ export function Progress() {
           onSubmit={handleSubmit}
         />
       </div>
-    </div>
+    </AppLayout>
   );
 }
 

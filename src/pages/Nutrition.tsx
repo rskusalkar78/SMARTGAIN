@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { nutritionApi } from '@/api/endpoints/nutrition';
 import { dashboardApi } from '@/api/endpoints/dashboard';
 import { MealLogger } from '@/components/features/MealLogger';
+import AppLayout from '@/components/layout/AppLayout';
 import { MealLogData, MealLog, MealPlan } from '@/api/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -145,131 +146,320 @@ export function Nutrition() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Nutrition Tracking</h1>
-          <p className="text-gray-600">Log your meals and monitor daily intake</p>
-        </div>
-      </div>
+  if (isDashboardLoading || isMealLogsLoading) {
+    return (
+      <AppLayout>
+        <div className="space-y-6">
+          {/* Page Header Skeleton */}
+          <div className="space-y-2">
+            <Skeleton className="h-10 w-64 bg-muted/60" />
+            <Skeleton className="h-4 w-96 bg-muted/60" />
+          </div>
 
-      {/* Error States */}
-      {dashboardError && (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Live dashboard is unavailable. Showing local meal tracking instead.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {mealLogsError && (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Could not fetch saved logs. New logs will still be tracked locally.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {mealPlanError && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Failed to generate meal plan. Please try again.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <div className="space-y-6">
-        {/* Log Meal Section */}
-        <MealLogger
-          dailyCalorieTotal={dailyCalorieConsumed}
-          dailyCalorieTarget={dailyCalorieTarget}
-          isLoading={isLoggingMeal}
-          onSubmit={handleSubmit}
-        />
-
-        {/* Daily nutrition sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Daily Summary Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Today's Summary</CardTitle>
-              <CardDescription>{today}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                {isDashboardLoading ? (
-                  <>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-full" />
-                  </>
-                ) : (
-                  <>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Calories</span>
-                      <span className="font-semibold">
-                        {dailyCalorieConsumed} / {dailyCalorieTarget}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Protein</span>
-                      <span className="font-semibold">{proteinConsumed.toFixed(1)}g / {proteinTarget}g</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Carbs</span>
-                      <span className="font-semibold">{carbsTotal.toFixed(1)}g</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Fat</span>
-                      <span className="font-semibold">{fatsTotal.toFixed(1)}g</span>
-                    </div>
-                    <div className="mt-3 rounded-md bg-muted/30 p-3 text-xs space-y-1">
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Calories remaining</span>
-                        <span className="font-medium">{calorieRemaining} kcal</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Protein remaining</span>
-                        <span className="font-medium">{proteinRemaining.toFixed(1)}g</span>
-                      </div>
-                    </div>
-                  </>
-                )}
+          <div className="space-y-6 animate-pulse">
+            {/* Log Meal Section Skeleton */}
+            <Card className="p-6 space-y-4">
+              <Skeleton className="h-8 w-40 bg-muted/60" />
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <Skeleton className="h-10 w-full bg-muted/60" />
+                <Skeleton className="h-10 w-full bg-muted/60" />
+                <Skeleton className="h-10 w-full bg-muted/60" />
+                <Skeleton className="h-10 w-full bg-muted/60" />
               </div>
-            </CardContent>
-          </Card>
+              <Skeleton className="h-10 w-32 bg-muted/60" />
+            </Card>
 
-          {/* Recent Meals Card */}
+            {/* Daily nutrition sections */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Daily Summary Card */}
+              <Card className="p-6 space-y-4">
+                <Skeleton className="h-6 w-32 bg-muted/60" />
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-full bg-muted/60" />
+                  <Skeleton className="h-4 w-full bg-muted/60" />
+                  <Skeleton className="h-4 w-full bg-muted/60" />
+                  <Skeleton className="h-4 w-full bg-muted/60" />
+                </div>
+              </Card>
+
+              {/* Recent Meals Card */}
+              <Card className="p-6 space-y-4">
+                <Skeleton className="h-6 w-32 bg-muted/60" />
+                <div className="space-y-3">
+                  <Skeleton className="h-10 w-full bg-muted/60" />
+                  <Skeleton className="h-10 w-full bg-muted/60" />
+                </div>
+              </Card>
+            </div>
+
+            {/* Exercises Section Skeleton */}
+            <Card className="p-6 space-y-4">
+              <Skeleton className="h-6 w-32 bg-muted/60" />
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full bg-muted/60" />
+                <Skeleton className="h-12 w-full bg-muted/60" />
+              </div>
+            </Card>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        {/* Page Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Nutrition Tracking</h1>
+            <p className="text-gray-600">Log your meals and monitor daily intake</p>
+          </div>
+        </div>
+
+        {/* Error States */}
+        {dashboardError && (
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Live dashboard is unavailable. Showing local meal tracking instead.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {mealLogsError && (
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Could not fetch saved logs. New logs will still be tracked locally.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {mealPlanError && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Failed to generate meal plan. Please try again.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <div className="space-y-6">
+          {/* Log Meal Section */}
+          <MealLogger
+            dailyCalorieTotal={dailyCalorieConsumed}
+            dailyCalorieTarget={dailyCalorieTarget}
+            isLoading={isLoggingMeal}
+            onSubmit={handleSubmit}
+          />
+
+          {/* Daily nutrition sections */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Daily Summary Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Today's Summary</CardTitle>
+                <CardDescription>{today}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  {isDashboardLoading ? (
+                    <>
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-full" />
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Calories</span>
+                        <span className="font-semibold">
+                          {dailyCalorieConsumed} / {dailyCalorieTarget}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Protein</span>
+                        <span className="font-semibold">{proteinConsumed.toFixed(1)}g / {proteinTarget}g</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Carbs</span>
+                        <span className="font-semibold">{carbsTotal.toFixed(1)}g</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Fat</span>
+                        <span className="font-semibold">{fatsTotal.toFixed(1)}g</span>
+                      </div>
+                      <div className="mt-3 rounded-md bg-muted/30 p-3 text-xs space-y-1">
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Calories remaining</span>
+                          <span className="font-medium">{calorieRemaining} kcal</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Protein remaining</span>
+                          <span className="font-medium">{proteinRemaining.toFixed(1)}g</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Recent Meals Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Meals</CardTitle>
+                <CardDescription>{effectiveMealLogs.length} meals today</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {isMealLogsLoading ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                ) : effectiveMealLogs.length === 0 ? (
+                  <p className="text-sm text-gray-500">No meals logged yet. Start by adding your first meal!</p>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {effectiveMealLogs.map((meal: MealLog) => (
+                      <div key={meal.id} className="flex justify-between items-start border-b pb-2">
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{meal.name}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline" className="text-xs">
+                              {meal.mealType}
+                            </Badge>
+                            <span className="text-xs text-gray-600">{meal.calories} kcal</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Quick Meal Plan Generator */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Meal Plan</CardTitle>
+                <CardDescription>
+                  Generate a suggested meal plan you can log from.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <button
+                  type="button"
+                  className="w-full inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed"
+                  onClick={() => generateMealPlan()}
+                  disabled={isGeneratingMealPlan}
+                >
+                  {isGeneratingMealPlan ? 'Generating meal plan...' : 'Generate New Meal Plan'}
+                </button>
+
+                {mealPlan && mealPlan.meals && mealPlan.meals.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="text-sm font-semibold">
+                      Today&apos;s Suggested Meals
+                    </div>
+                    {(() => {
+                      const todayMeals = mealPlan.meals[0];
+                      return (
+                        <div className="space-y-2 text-sm">
+                          <div>
+                            <div className="font-medium">Breakfast</div>
+                            <div className="text-gray-700">{todayMeals.breakfast.name}</div>
+                            <div className="text-xs text-gray-500">
+                              {todayMeals.breakfast.calories} kcal •
+                              {' '}
+                              P {todayMeals.breakfast.protein}g • C {todayMeals.breakfast.carbs}g • F {todayMeals.breakfast.fats}g
+                            </div>
+                          </div>
+                          <div>
+                            <div className="font-medium">Lunch</div>
+                            <div className="text-gray-700">{todayMeals.lunch.name}</div>
+                            <div className="text-xs text-gray-500">
+                              {todayMeals.lunch.calories} kcal •
+                              {' '}
+                              P {todayMeals.lunch.protein}g • C {todayMeals.lunch.carbs}g • F {todayMeals.lunch.fats}g
+                            </div>
+                          </div>
+                          <div>
+                            <div className="font-medium">Dinner</div>
+                            <div className="text-gray-700">{todayMeals.dinner.name}</div>
+                            <div className="text-xs text-gray-500">
+                              {todayMeals.dinner.calories} kcal •
+                              {' '}
+                              P {todayMeals.dinner.protein}g • C {todayMeals.dinner.carbs}g • F {todayMeals.dinner.fats}g
+                            </div>
+                          </div>
+                          {todayMeals.snacks && todayMeals.snacks.length > 0 && (
+                            <div>
+                              <div className="font-medium">Snacks</div>
+                              <ul className="mt-1 space-y-1">
+                                {todayMeals.snacks.map((snack, index) => (
+                                  <li key={index} className="text-gray-700">
+                                    {snack.name}
+                                    <span className="text-xs text-gray-500">
+                                      {' '}
+                                      – {snack.calories} kcal
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Exercises Section */}
           <Card>
             <CardHeader>
-              <CardTitle>Recent Meals</CardTitle>
-              <CardDescription>{effectiveMealLogs.length} meals today</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Dumbbell className="h-5 w-5" />
+                Exercises
+              </CardTitle>
+              <CardDescription>
+                Your upcoming workout sessions from your plan.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {isMealLogsLoading ? (
+            <CardContent>
+              {isDashboardLoading ? (
                 <div className="space-y-2">
                   <Skeleton className="h-10 w-full" />
                   <Skeleton className="h-10 w-full" />
                 </div>
-              ) : effectiveMealLogs.length === 0 ? (
-                <p className="text-sm text-gray-500">No meals logged yet. Start by adding your first meal!</p>
+              ) : upcomingWorkouts.length === 0 ? (
+                <p className="text-sm text-gray-500">No exercises scheduled yet.</p>
               ) : (
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {effectiveMealLogs.map((meal: MealLog) => (
-                    <div key={meal.id} className="flex justify-between items-start border-b pb-2">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{meal.name}</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline" className="text-xs">
-                            {meal.mealType}
+                <div className="space-y-3">
+                  {upcomingWorkouts.slice(0, 4).map((workout, idx) => (
+                    <div key={`${workout.date}-${idx}`} className="rounded-md border p-3">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold">{workout.muscleGroup}</p>
+                        <Badge variant="outline">{workout.estimatedDuration} min</Badge>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {workout.date}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {workout.exercises.slice(0, 3).map((exercise, exIdx) => (
+                          <Badge key={`${exercise.name}-${exIdx}`} variant="secondary" className="text-xs">
+                            {exercise.name}
                           </Badge>
-                          <span className="text-xs text-gray-600">{meal.calories} kcal</span>
-                        </div>
+                        ))}
+                        {workout.exercises.length > 3 && (
+                          <Badge variant="secondary" className="text-xs">
+                            +{workout.exercises.length - 3} more
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -277,135 +467,8 @@ export function Nutrition() {
               )}
             </CardContent>
           </Card>
-
-          {/* Quick Meal Plan Generator */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Meal Plan</CardTitle>
-              <CardDescription>
-                Generate a suggested meal plan you can log from.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <button
-                type="button"
-                className="w-full inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed"
-                onClick={() => generateMealPlan()}
-                disabled={isGeneratingMealPlan}
-              >
-                {isGeneratingMealPlan ? 'Generating meal plan...' : 'Generate New Meal Plan'}
-              </button>
-
-              {mealPlan && mealPlan.meals && mealPlan.meals.length > 0 && (
-                <div className="space-y-3">
-                  <div className="text-sm font-semibold">
-                    Today&apos;s Suggested Meals
-                  </div>
-                  {(() => {
-                    const todayMeals = mealPlan.meals[0];
-                    return (
-                      <div className="space-y-2 text-sm">
-                        <div>
-                          <div className="font-medium">Breakfast</div>
-                          <div className="text-gray-700">{todayMeals.breakfast.name}</div>
-                          <div className="text-xs text-gray-500">
-                            {todayMeals.breakfast.calories} kcal •
-                            {' '}
-                            P {todayMeals.breakfast.protein}g • C {todayMeals.breakfast.carbs}g • F {todayMeals.breakfast.fats}g
-                          </div>
-                        </div>
-                        <div>
-                          <div className="font-medium">Lunch</div>
-                          <div className="text-gray-700">{todayMeals.lunch.name}</div>
-                          <div className="text-xs text-gray-500">
-                            {todayMeals.lunch.calories} kcal •
-                            {' '}
-                            P {todayMeals.lunch.protein}g • C {todayMeals.lunch.carbs}g • F {todayMeals.lunch.fats}g
-                          </div>
-                        </div>
-                        <div>
-                          <div className="font-medium">Dinner</div>
-                          <div className="text-gray-700">{todayMeals.dinner.name}</div>
-                          <div className="text-xs text-gray-500">
-                            {todayMeals.dinner.calories} kcal •
-                            {' '}
-                            P {todayMeals.dinner.protein}g • C {todayMeals.dinner.carbs}g • F {todayMeals.dinner.fats}g
-                          </div>
-                        </div>
-                        {todayMeals.snacks && todayMeals.snacks.length > 0 && (
-                          <div>
-                            <div className="font-medium">Snacks</div>
-                            <ul className="mt-1 space-y-1">
-                              {todayMeals.snacks.map((snack, index) => (
-                                <li key={index} className="text-gray-700">
-                                  {snack.name}
-                                  <span className="text-xs text-gray-500">
-                                    {' '}
-                                    – {snack.calories} kcal
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
-
-        {/* Exercises Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Dumbbell className="h-5 w-5" />
-              Exercises
-            </CardTitle>
-            <CardDescription>
-              Your upcoming workout sessions from your plan.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isDashboardLoading ? (
-              <div className="space-y-2">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : upcomingWorkouts.length === 0 ? (
-              <p className="text-sm text-gray-500">No exercises scheduled yet.</p>
-            ) : (
-              <div className="space-y-3">
-                {upcomingWorkouts.slice(0, 4).map((workout, idx) => (
-                  <div key={`${workout.date}-${idx}`} className="rounded-md border p-3">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold">{workout.muscleGroup}</p>
-                      <Badge variant="outline">{workout.estimatedDuration} min</Badge>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {workout.date}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {workout.exercises.slice(0, 3).map((exercise, exIdx) => (
-                        <Badge key={`${exercise.name}-${exIdx}`} variant="secondary" className="text-xs">
-                          {exercise.name}
-                        </Badge>
-                      ))}
-                      {workout.exercises.length > 3 && (
-                        <Badge variant="secondary" className="text-xs">
-                          +{workout.exercises.length - 3} more
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
-    </div>
+    </AppLayout>
   );
 }
