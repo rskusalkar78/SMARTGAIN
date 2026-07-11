@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { nutritionApi } from '@/api/endpoints/nutrition';
 import { dashboardApi } from '@/api/endpoints/dashboard';
 import { MealLogger } from '@/components/features/MealLogger';
+import { useDashboard } from '@/hooks/useDashboard';
 import AppLayout from '@/components/layout/AppLayout';
 import { MealLogData, MealLog, MealPlan } from '@/api/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,13 +48,7 @@ export function Nutrition() {
     data: dashboardData,
     isLoading: isDashboardLoading,
     error: dashboardError,
-  } = useQuery({
-    queryKey: ['dashboard'],
-    queryFn: async () => {
-      const response = await dashboardApi.getDashboard();
-      return response;
-    },
-  });
+  } = useDashboard();
 
   // Fetch today's meal logs
   const {
