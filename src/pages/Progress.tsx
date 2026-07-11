@@ -251,7 +251,6 @@ export function Progress() {
             </CardContent>
           </Card>
         </div>
-      )}
 
 
       <Tabs defaultValue="overview" className="space-y-4">
@@ -320,8 +319,9 @@ export function Progress() {
           onSubmit={handleSubmit}
         />
       </div>
-    </AppLayout>
-  );
+    </div>
+  </AppLayout>
+);
 }
 
 export default Progress;
