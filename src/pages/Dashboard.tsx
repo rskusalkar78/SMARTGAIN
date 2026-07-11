@@ -6,7 +6,8 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import StatsOverview from '@/components/dashboard/StatsOverview';
@@ -16,6 +17,7 @@ import WeeklyProgress from '@/components/dashboard/WeeklyProgress';
 import WeeklyCalories from '@/components/dashboard/WeeklyCalories';
 
 export function Dashboard() {
+  const navigate = useNavigate();
   const { data, isLoading, isError, error, refetch } = useDashboard();
 
   // Loading state with skeleton loaders (Req 4.5)
@@ -148,6 +150,10 @@ export function Dashboard() {
   return (
     <AppLayout>
       <div className="space-y-6">
+        <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground hover:text-foreground w-fit -mb-2" onClick={() => navigate('/')}>
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Button>
         <DashboardHeader userName={data.user.name} />
         <StatsOverview goals={data.user.goals} />
         <div className="grid gap-4 md:grid-cols-2">
