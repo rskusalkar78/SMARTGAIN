@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { AlertCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import StatsOverview from '@/components/dashboard/StatsOverview';
 import TodaySummary from '@/components/dashboard/TodaySummary';
@@ -20,18 +21,80 @@ export function Dashboard() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="space-y-6">
-          <Skeleton className="h-10 w-64" />
+        <div className="space-y-6 animate-pulse">
+          {/* Dashboard Header Skeleton */}
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-64 bg-muted/60" />
+            <Skeleton className="h-4 w-48 bg-muted/60" />
+          </div>
+
+          {/* StatsOverview Skeleton */}
           <div className="grid gap-4 md:grid-cols-3">
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="border border-border/50">
+                <CardContent className="p-6 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-28 bg-muted/60" />
+                    <Skeleton className="h-8 w-8 rounded-full bg-muted/60" />
+                  </div>
+                  <Skeleton className="h-8 w-20 bg-muted/60" />
+                  <Skeleton className="h-3 w-36 bg-muted/60" />
+                </CardContent>
+              </Card>
+            ))}
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-64" />
-            <Skeleton className="h-64" />
+
+          {/* Grid Layout: TodaySummary and QuickActions Skeleton */}
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* TodaySummary Card Skeleton */}
+            <Card className="border border-border/50">
+              <CardHeader className="pb-3">
+                <CardTitle><Skeleton className="h-6 w-36 bg-muted/60" /></CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-4 w-24 bg-muted/60" />
+                  <Skeleton className="h-4 w-16 bg-muted/60" />
+                </div>
+                <Skeleton className="h-4 w-full rounded-full bg-muted/60" />
+                <div className="grid grid-cols-3 gap-2 pt-2">
+                  {[1, 2, 3].map((x) => (
+                    <div key={x} className="space-y-1">
+                      <Skeleton className="h-3 w-12 bg-muted/60" />
+                      <Skeleton className="h-4 w-16 bg-muted/60" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* QuickActions Card Skeleton */}
+            <Card className="border border-border/50">
+              <CardHeader className="pb-3">
+                <CardTitle><Skeleton className="h-6 w-36 bg-muted/60" /></CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4">
+                {[1, 2, 3, 4].map((x) => (
+                  <Skeleton key={x} className="h-14 w-full bg-muted/60 rounded-xl" />
+                ))}
+              </CardContent>
+            </Card>
           </div>
-          <Skeleton className="h-48" />
+
+          {/* WeeklyProgress Card Skeleton */}
+          <Card className="border border-border/50">
+            <CardHeader>
+              <CardTitle><Skeleton className="h-6 w-48 bg-muted/60" /></CardTitle>
+            </CardHeader>
+            <CardContent className="h-64 flex items-end gap-3 pt-6 px-6">
+              {[60, 80, 45, 90, 70, 55, 85].map((h, i) => (
+                <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                  <Skeleton className="w-full bg-muted/40 rounded-t-md animate-pulse" style={{ height: `${h}%` }} />
+                  <Skeleton className="h-3 w-8 bg-muted/60" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
       </AppLayout>
     );
