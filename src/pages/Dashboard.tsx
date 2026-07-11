@@ -13,6 +13,7 @@ import StatsOverview from '@/components/dashboard/StatsOverview';
 import TodaySummary from '@/components/dashboard/TodaySummary';
 import QuickActions from '@/components/dashboard/QuickActions';
 import WeeklyProgress from '@/components/dashboard/WeeklyProgress';
+import WeeklyCalories from '@/components/dashboard/WeeklyCalories';
 
 export function Dashboard() {
   const { data, isLoading, isError, error, refetch } = useDashboard();
@@ -81,20 +82,38 @@ export function Dashboard() {
             </Card>
           </div>
 
-          {/* WeeklyProgress Card Skeleton */}
-          <Card className="border border-border/50">
-            <CardHeader>
-              <CardTitle><Skeleton className="h-6 w-48 bg-muted/60" /></CardTitle>
-            </CardHeader>
-            <CardContent className="h-64 flex items-end gap-3 pt-6 px-6">
-              {[60, 80, 45, 90, 70, 55, 85].map((h, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                  <Skeleton className="w-full bg-muted/40 rounded-t-md animate-pulse" style={{ height: `${h}%` }} />
-                  <Skeleton className="h-3 w-8 bg-muted/60" />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          {/* Charts Skeletons */}
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* WeeklyProgress Card Skeleton */}
+            <Card className="border border-border/50">
+              <CardHeader>
+                <CardTitle><Skeleton className="h-6 w-48 bg-muted/60" /></CardTitle>
+              </CardHeader>
+              <CardContent className="h-64 flex items-end gap-3 pt-6 px-6">
+                {[60, 80, 45, 90, 70, 55, 85].map((h, i) => (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                    <Skeleton className="w-full bg-muted/40 rounded-t-md animate-pulse" style={{ height: `${h}%` }} />
+                    <Skeleton className="h-3 w-8 bg-muted/60" />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* WeeklyCalories Card Skeleton */}
+            <Card className="border border-border/50">
+              <CardHeader>
+                <CardTitle><Skeleton className="h-6 w-48 bg-muted/60" /></CardTitle>
+              </CardHeader>
+              <CardContent className="h-64 flex items-end gap-3 pt-6 px-6">
+                {[45, 75, 55, 95, 65, 85, 70].map((h, i) => (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                    <Skeleton className="w-full bg-muted/40 rounded-t-md animate-pulse" style={{ height: `${h}%` }} />
+                    <Skeleton className="h-3 w-8 bg-muted/60" />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </AppLayout>
     );
@@ -135,7 +154,10 @@ export function Dashboard() {
           <TodaySummary stats={data.todayStats} />
           <QuickActions />
         </div>
-        <WeeklyProgress weightLogs={data.weeklyProgress} targetWeight={data.user.goals.targetWeight} />
+        <div className="grid gap-6 md:grid-cols-2">
+          <WeeklyProgress weightLogs={data.weeklyProgress} targetWeight={data.user.goals.targetWeight} />
+          <WeeklyCalories dailyCalorieTarget={data.user.goals.dailyCalories || 2500} />
+        </div>
       </div>
     </AppLayout>
   );
