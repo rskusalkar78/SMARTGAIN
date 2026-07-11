@@ -22,7 +22,7 @@ const WorkoutPlan = React.lazy(() => import("./pages/WorkoutPlan").then(module =
 const Profile = React.lazy(() => import("./pages/Profile").then(module => ({ default: module.Profile })));
 const NotFound = React.lazy(() => import("./pages/NotFound").then(module => ({ default: module.NotFound })));
 
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,7 +37,7 @@ const queryClient = new QueryClient({
 
 const App = () => (
   <ErrorBoundary>
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <ThemeProvider defaultTheme="system">
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
         <TooltipProvider>
