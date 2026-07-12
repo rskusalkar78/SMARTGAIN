@@ -15,6 +15,7 @@ import TodaySummary from '@/components/dashboard/TodaySummary';
 import QuickActions from '@/components/dashboard/QuickActions';
 import WeeklyProgress from '@/components/dashboard/WeeklyProgress';
 import WeeklyCalories from '@/components/dashboard/WeeklyCalories';
+import { MonthlyProgress } from '@/components/dashboard/MonthlyProgress';
 
 export function Dashboard() {
   const navigate = useNavigate();
@@ -116,6 +117,24 @@ export function Dashboard() {
               </CardContent>
             </Card>
           </div>
+
+          {/* MonthlyProgress Card Skeleton */}
+          <Card className="border border-border/50">
+            <CardHeader>
+              <CardTitle><Skeleton className="h-6 w-48 bg-muted/60" /></CardTitle>
+            </CardHeader>
+            <CardContent className="h-64 flex items-end gap-1.5 pt-6 px-6">
+              {Array.from({ length: 20 }).map((_, i) => {
+                const heights = [40, 45, 50, 48, 52, 55, 53, 58, 62, 60, 65, 70, 68, 72, 75, 73, 78, 82, 80, 85];
+                const h = heights[i % heights.length];
+                return (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                    <Skeleton className="w-full bg-muted/40 rounded-t-md animate-pulse" style={{ height: `${h}%` }} />
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
         </div>
       </AppLayout>
     );
@@ -164,6 +183,7 @@ export function Dashboard() {
           <WeeklyProgress weightLogs={data.weeklyProgress} targetWeight={data.user.goals.targetWeight} />
           <WeeklyCalories dailyCalorieTarget={data.user.goals.dailyCalories || 2500} />
         </div>
+        <MonthlyProgress weightLogs={data.weeklyProgress} targetWeight={data.user.goals.targetWeight} />
       </div>
     </AppLayout>
   );
