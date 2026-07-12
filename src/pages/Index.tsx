@@ -157,7 +157,7 @@ export function Index() {
   };
 
   return (
-    <main className="dark min-h-screen bg-background">
+    <main className="min-h-screen bg-background text-foreground">
       {currentView === 'hero' && (
         <>
           <Hero onGetStarted={handleGetStarted} />
