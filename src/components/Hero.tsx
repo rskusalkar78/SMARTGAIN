@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 interface HeroProps {
   onGetStarted: () => void;
@@ -82,12 +83,15 @@ export function Hero({ onGetStarted }: HeroProps) {
             <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/15 border border-primary/25">
               <Dumbbell className="w-4 h-4 text-primary" />
             </div>
-            <span className="text-lg font-bold font-display tracking-tight">SmartGain</span>
+            <span className="text-lg font-bold font-display tracking-tight text-foreground">SmartGain</span>
           </div>
-          <Button variant="hero" size="sm" onClick={onGetStarted} className="hidden sm:inline-flex">
-            Get Started
-            <ArrowRight className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Button variant="hero" size="sm" onClick={onGetStarted} className="hidden sm:inline-flex">
+              Get Started
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -114,7 +118,7 @@ export function Hero({ onGetStarted }: HeroProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold font-display tracking-tight mb-5 leading-[1.08]"
+              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold font-display tracking-tight mb-5 leading-[1.08] text-foreground"
             >
               Gain Weight{' '}
               <span className="gradient-text">Intelligently</span>
@@ -224,7 +228,7 @@ export function Hero({ onGetStarted }: HeroProps) {
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                     Your Smart Plan
                   </p>
-                  <p className="text-lg font-bold font-display">Weekly Overview</p>
+                  <p className="text-lg font-bold font-display text-foreground">Weekly Overview</p>
                 </div>
                 <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-accent/15">
                   <Activity className="w-5 h-5 text-accent" />
@@ -286,7 +290,7 @@ export function Hero({ onGetStarted }: HeroProps) {
         >
           <div className="text-center mb-10">
             <p className="section-label mx-auto w-fit">Evidence-based</p>
-            <h2 className="text-2xl md:text-3xl font-bold font-display tracking-tight">
+            <h2 className="text-2xl md:text-3xl font-bold font-display tracking-tight text-foreground">
               Built on proven nutrition science
             </h2>
           </div>
