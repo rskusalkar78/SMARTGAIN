@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Home, TrendingUp, Utensils, Dumbbell, User } from 'lucide-react';
+import { Menu, X, Home, TrendingUp, Utensils, Dumbbell, User, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,6 +22,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   const navigation = [
     { name: 'Dashboard', href: '/app/dashboard', icon: Home },
     { name: 'Progress', href: '/app/progress', icon: TrendingUp },
+    { name: 'Weight History', href: '/app/weight-history', icon: Scale },
     { name: 'Log Meal', href: '/app/nutrition/log', icon: Utensils },
     { name: 'Meal Plan', href: '/app/nutrition/plan', icon: Utensils },
     { name: 'Log Workout', href: '/app/workout/log', icon: Dumbbell },

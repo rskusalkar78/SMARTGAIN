@@ -17,6 +17,7 @@ const Dashboard = React.lazy(() => import("./pages/Dashboard").then(module => ({
 const Nutrition = React.lazy(() => import("./pages/Nutrition").then(module => ({ default: module.Nutrition })));
 const Workout = React.lazy(() => import("./pages/Workout").then(module => ({ default: module.Workout })));
 const Progress = React.lazy(() => import("./pages/Progress").then(module => ({ default: module.Progress })));
+const WeightHistory = React.lazy(() => import("./pages/WeightHistory").then(module => ({ default: module.WeightHistory })));
 const MealPlan = React.lazy(() => import("./pages/MealPlan").then(module => ({ default: module.MealPlan })));
 const WorkoutPlan = React.lazy(() => import("./pages/WorkoutPlan").then(module => ({ default: module.WorkoutPlan })));
 const Profile = React.lazy(() => import("./pages/Profile").then(module => ({ default: module.Profile })));
@@ -72,6 +73,11 @@ const App = () => (
                 <Route path="/app/progress" element={
                   <ProtectedRoute>
                     <Progress />
+                  </ProtectedRoute>
+                } />
+                <Route path="/app/weight-history" element={
+                  <ProtectedRoute>
+                    <WeightHistory />
                   </ProtectedRoute>
                 } />
                 <Route path="/app/nutrition/plan" element={
