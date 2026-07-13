@@ -9,17 +9,22 @@ import { ApiError, ApiErrorResponse } from './types';
 // Configuration
 // ============================================================================
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api/v1';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 
 // ============================================================================
 // Token Management
 // ============================================================================
 
-let accessToken: string | null = null;
+let accessToken: string | null = localStorage.getItem('smartgain_token');
 
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
+  if (token) {
+    localStorage.setItem('smartgain_token', token);
+  } else {
+    localStorage.removeItem('smartgain_token');
+  }
 };
 
 export const getAccessToken = (): string | null => {

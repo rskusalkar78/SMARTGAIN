@@ -17,8 +17,12 @@ export const authApi = {
    * @param credentials - User login credentials
    * @returns Authentication response with user data and tokens
    */
-  login: (credentials: LoginCredentials): Promise<AuthResponse> => {
-    return client.post<AuthResponse>('/auth/login', credentials);
+  login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
+    const response = await client.post<any>('/auth/login', credentials);
+    return {
+      user: response.data.user,
+      accessToken: response.data.token,
+    };
   },
 
   /**
@@ -26,8 +30,12 @@ export const authApi = {
    * @param data - User registration data
    * @returns Authentication response with user data and tokens
    */
-  register: (data: RegisterData): Promise<AuthResponse> => {
-    return client.post<AuthResponse>('/auth/register', data);
+  register: async (data: RegisterData): Promise<AuthResponse> => {
+    const response = await client.post<any>('/auth/register', data);
+    return {
+      user: response.data.user,
+      accessToken: response.data.token,
+    };
   },
 
   /**
@@ -44,5 +52,13 @@ export const authApi = {
    */
   logout: (): Promise<void> => {
     return client.post<void>('/auth/logout');
+  },
+
+  /**
+   * Verify the current JWT access token and retrieve the user's profile
+   */
+  verify: async (): Promise<User> => {
+    const response = await client.get<any>('/auth/verify');
+    return response.data.user;
   },
 };

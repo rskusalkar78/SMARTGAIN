@@ -280,3 +280,98 @@ export interface PaginationParams {
   page?: number;
   limit?: number;
 }
+
+// ============================================================================
+// Subscription & Payment Types
+// ============================================================================
+
+export type SubscriptionPlan = 'free' | 'pro' | 'premium';
+
+export type SubscriptionStatus =
+  | 'active'
+  | 'inactive'
+  | 'cancelled'
+  | 'past_due'
+  | 'trial';
+
+export type BillingCycle = 'monthly' | 'yearly';
+
+export interface SubscriptionInfo {
+  currentPlan: SubscriptionPlan;
+  subscriptionStatus: SubscriptionStatus;
+  paymentId?: string | null;
+  orderId?: string | null;
+  amountPaid?: number;
+  billingCycle?: BillingCycle;
+  subscriptionStart?: string | null;
+  subscriptionEnd?: string | null;
+  autoRenew?: boolean;
+  razorpaySubscriptionId?: string | null;
+}
+
+export interface PaymentRecord {
+  _id?: string;
+  paymentId: string;
+  orderId: string;
+  plan: SubscriptionPlan;
+  amount: number;
+  currency: string;
+  billingCycle?: BillingCycle;
+  status: 'success' | 'failed' | 'refunded' | 'pending';
+  paidAt: string;
+  receiptUrl?: string | null;
+}
+
+export interface CreateOrderData {
+  plan: Exclude<SubscriptionPlan, 'free'>;
+  billingCycle: BillingCycle;
+}
+
+export interface CreateOrderResponse {
+  orderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+  plan: string;
+  billingCycle: BillingCycle;
+  planName: string;
+  demo: boolean;
+}
+
+export interface VerifyPaymentData {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature?: string;
+  plan: Exclude<SubscriptionPlan, 'free'>;
+  billingCycle: BillingCycle;
+  demo?: boolean;
+}
+
+export interface SubscriptionResponse {
+  subscription: SubscriptionInfo;
+  payments: PaymentRecord[];
+}
+
+export interface RazorpayOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (response: {
+    razorpay_payment_id: string;
+    razorpay_order_id: string;
+    razorpay_signature: string;
+  }) => void;
+  prefill?: {
+    name?: string;
+    email?: string;
+  };
+  theme?: {
+    color?: string;
+  };
+  modal?: {
+    ondismiss?: () => void;
+  };
+}
