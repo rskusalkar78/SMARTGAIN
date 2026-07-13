@@ -117,3 +117,85 @@ export function useLogMeasurementMutation() {
     },
   });
 }
+
+/**
+ * Hook for deleting a weight entry with optimistic updates
+ */
+export function useDeleteMeasurementMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await progressApi.deleteWeightLog(id);
+      
+      // Also update local storage active plan if deleting guest weight
+      const isGuestMode = localStorage.getItem('smartgain_guest_mode') === 'true';
+      if (isGuestMode) {
+        const rawLogs = localStorage.getItem('smartgain_weight_logs');
+        const logs: WeightLog[] = rawLogs ? JSON.parse(rawLogs) : [];
+        if (logs.length > 0) {
+          const lastLog = logs[logs.length - 1];
+          const planDataStr = localStorage.getItem('smartgain_active_plan');
+          if (planDataStr) {
+            const planData = JSON.parse(planDataStr);
+            planData.userData.currentWeight = lastLog.weight;
+            localStorage.setItem('smartgain_active_plan', JSON.stringify(planData));
+          }
+        }
+      }
+    },
+    onMutate: async (deletedId: string) => {
+      // Cancel any outgoing queries
+      await queryClient.cancelQueries({ queryKey: ['weightLogs'] });
+      await queryClient.cancelQueries({ queryKey: ['latestWeight'] });
+      await queryClient.cancelQueries({ queryKey: ['dashboard'] });
+
+      // Snapshot the previous values
+      const previousWeightLogs = queryClient.getQueryData<WeightLog[]>(['weightLogs']);
+      const previousLatestWeight = queryClient.getQueryData<WeightLog>(['latestWeight']);
+      const previousDashboard = queryClient.getQueryData<any>(['dashboard']);
+
+      // Optimistically remove from logs list
+      if (previousWeightLogs) {
+        queryClient.setQueryData(
+          ['weightLogs'],
+          previousWeightLogs.filter(log => log.id !== deletedId)
+        );
+      }
+
+      // Optimistically update latest weight if we deleted it
+      if (previousWeightLogs && previousLatestWeight?.id === deletedId) {
+        const remainingLogs = previousWeightLogs.filter(log => log.id !== deletedId);
+        const newLatest = remainingLogs.length > 0 ? remainingLogs[remainingLogs.length - 1] : null;
+        queryClient.setQueryData(['latestWeight'], newLatest);
+      }
+
+      return { previousWeightLogs, previousLatestWeight, previousDashboard };
+    },
+    onSuccess: () => {
+      // Invalidate and refetch related queries
+      queryClient.invalidateQueries({ queryKey: ['weightLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['latestWeight'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      
+      // Show success toast
+      showMutationSuccess('delete measurement', 'Your measurement has been deleted.');
+    },
+    onError: (error, _id, context) => {
+      // Rollback to previous state
+      if (context?.previousWeightLogs) {
+        queryClient.setQueryData(['weightLogs'], context.previousWeightLogs);
+      }
+      if (context?.previousLatestWeight) {
+        queryClient.setQueryData(['latestWeight'], context.previousLatestWeight);
+      }
+      if (context?.previousDashboard) {
+        queryClient.setQueryData(['dashboard'], context.previousDashboard);
+      }
+      
+      // Log error and show toast
+      logError(error, 'Measurement Deletion');
+      showMutationError('delete measurement', error);
+    },
+  });
+}

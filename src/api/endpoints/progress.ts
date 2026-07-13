@@ -16,8 +16,26 @@ export const progressApi = {
    * @param data - Weight log data with optional body measurements
    * @returns Created weight log with ID
    */
-  logWeight: (data: WeightLogData): Promise<WeightLog> => {
-    return client.post<WeightLog>('/progress/weight', data);
+  logWeight: async (data: WeightLogData): Promise<WeightLog> => {
+    const isGuestMode = localStorage.getItem('smartgain_guest_mode') === 'true';
+    if (isGuestMode) {
+      // Note: useLogMeasurementMutation handles storage logic in guest mode, but we keep this fallback robust
+      const raw = localStorage.getItem('smartgain_weight_logs');
+      const logs = raw ? JSON.parse(raw) : [];
+      const newLog = {
+        id: `guest-weight-${Date.now()}`,
+        userId: 'guest',
+        ...data,
+        createdAt: new Date().toISOString(),
+      };
+      localStorage.setItem('smartgain_weight_logs', JSON.stringify([...logs, newLog]));
+      return newLog as WeightLog;
+    }
+    const response = await client.post<any>('/progress/weight', data);
+    if (response && response.success && response.data) {
+      return response.data;
+    }
+    return response;
   },
 
   /**
@@ -38,10 +56,13 @@ export const progressApi = {
       }
     }
 
-    const response = await client.get<WeightLog[]>('/progress/weight', {
+    const response = await client.get<any>('/progress/weight', {
       params,
     });
-    return response;
+    if (response && response.success && Array.isArray(response.data)) {
+      return response.data;
+    }
+    return Array.isArray(response) ? response : [];
   },
 
   /**
@@ -65,7 +86,34 @@ export const progressApi = {
       }
       return logs[logs.length - 1];
     }
-    const response = await client.get<WeightLog>('/progress/weight/latest');
+    const response = await client.get<any>('/progress/weight/latest');
+    if (response && response.success && response.data) {
+      return response.data;
+    }
     return response;
+  },
+
+  /**
+   * Delete a specific weight log by ID
+   * @param id - Weight log ID
+   */
+  deleteWeightLog: async (id: string): Promise<void> => {
+    const isGuestMode = localStorage.getItem('smartgain_guest_mode') === 'true';
+    if (isGuestMode) {
+      const raw = localStorage.getItem('smartgain_weight_logs');
+      if (raw) {
+        try {
+          const logs = JSON.parse(raw);
+          if (Array.isArray(logs)) {
+            const filtered = logs.filter((log: any) => log.id !== id);
+            localStorage.setItem('smartgain_weight_logs', JSON.stringify(filtered));
+          }
+        } catch (e) {
+          console.error('Failed to delete weight log in guest mode', e);
+        }
+      }
+      return;
+    }
+    await client.delete<void>(`/progress/weight/${id}`);
   },
 };
