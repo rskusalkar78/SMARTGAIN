@@ -154,7 +154,109 @@ const userSchema = new mongoose.Schema({
       type: Date,
       default: null
     }
-  }
+  },
+
+  // ============================================================================
+  // Subscription & Payment Fields
+  // ============================================================================
+  subscription: {
+    currentPlan: {
+      type: String,
+      enum: {
+        values: ['free', 'pro', 'premium'],
+        message: 'Plan must be one of: free, pro, premium'
+      },
+      default: 'free'
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: {
+        values: ['active', 'inactive', 'cancelled', 'past_due', 'trial'],
+        message: 'Status must be one of: active, inactive, cancelled, past_due, trial'
+      },
+      default: 'inactive'
+    },
+    paymentId: {
+      type: String,
+      default: null
+    },
+    orderId: {
+      type: String,
+      default: null
+    },
+    amountPaid: {
+      type: Number,
+      default: 0,
+      min: [0, 'Amount paid cannot be negative']
+    },
+    billingCycle: {
+      type: String,
+      enum: {
+        values: ['monthly', 'yearly'],
+        message: 'Billing cycle must be monthly or yearly'
+      },
+      default: 'monthly'
+    },
+    subscriptionStart: {
+      type: Date,
+      default: null
+    },
+    subscriptionEnd: {
+      type: Date,
+      default: null
+    },
+    autoRenew: {
+      type: Boolean,
+      default: true
+    },
+    razorpaySubscriptionId: {
+      type: String,
+      default: null
+    }
+  },
+
+  // Payment history for receipts and billing portal
+  payments: [{
+    paymentId: {
+      type: String,
+      required: true
+    },
+    orderId: {
+      type: String,
+      required: true
+    },
+    plan: {
+      type: String,
+      enum: ['free', 'pro', 'premium'],
+      required: true
+    },
+    amount: {
+      type: Number,
+      required: true,
+      min: [0, 'Amount cannot be negative']
+    },
+    currency: {
+      type: String,
+      default: 'INR'
+    },
+    billingCycle: {
+      type: String,
+      enum: ['monthly', 'yearly']
+    },
+    status: {
+      type: String,
+      enum: ['success', 'failed', 'refunded', 'pending'],
+      default: 'success'
+    },
+    paidAt: {
+      type: Date,
+      default: Date.now
+    },
+    receiptUrl: {
+      type: String,
+      default: null
+    }
+  }]
 }, {
   timestamps: true,
   toJSON: {

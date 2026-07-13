@@ -45,6 +45,13 @@ export const config = {
     file: process.env.LOG_FILE || 'logs/smartgain.log'
   },
 
+  // Razorpay configuration
+  razorpay: {
+    keyId: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+    keySecret: process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || 'placeholder_webhook_secret'
+  },
+
   // Application paths
   paths: {
     root: path.resolve(__dirname, '../..'),
