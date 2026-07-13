@@ -9,7 +9,6 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import PageLoader from "@/components/ui/PageLoader";
 
-// Lazy-loaded routes for code splitting
 const Index = React.lazy(() => import("./pages/Index").then(module => ({ default: module.Index })));
 const Login = React.lazy(() => import("./pages/Login").then(module => ({ default: module.Login })));
 const Register = React.lazy(() => import("./pages/Register").then(module => ({ default: module.Register })));
@@ -21,6 +20,9 @@ const WeightHistory = React.lazy(() => import("./pages/WeightHistory").then(modu
 const MealPlan = React.lazy(() => import("./pages/MealPlan").then(module => ({ default: module.MealPlan })));
 const WorkoutPlan = React.lazy(() => import("./pages/WorkoutPlan").then(module => ({ default: module.WorkoutPlan })));
 const Profile = React.lazy(() => import("./pages/Profile").then(module => ({ default: module.Profile })));
+const Pricing = React.lazy(() => import("./pages/Pricing").then(module => ({ default: module.Pricing })));
+const PaymentSuccess = React.lazy(() => import("./pages/PaymentSuccess").then(module => ({ default: module.PaymentSuccess })));
+const PaymentFailed = React.lazy(() => import("./pages/PaymentFailed").then(module => ({ default: module.PaymentFailed })));
 const NotFound = React.lazy(() => import("./pages/NotFound").then(module => ({ default: module.NotFound })));
 
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -51,6 +53,9 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/payment/success" element={<PaymentSuccess />} />
+                <Route path="/payment/failed" element={<PaymentFailed />} />
 
                 {/* Calculator route will be added when integrating with backend in task 10 */}
 

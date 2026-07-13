@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Home, TrendingUp, Utensils, Dumbbell, User, Scale } from 'lucide-react';
+import { Menu, X, Home, TrendingUp, Utensils, Dumbbell, User, Scale, Sparkles, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useAuth } from '@/hooks/useAuth';
@@ -17,7 +17,7 @@ interface AppLayoutProps {
 const AppLayout = ({ children }: AppLayoutProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, userPlan, isPro } = useAuth();
 
   const navigation = [
     { name: 'Dashboard', href: '/app/dashboard', icon: Home },
@@ -80,6 +80,17 @@ const AppLayout = ({ children }: AppLayoutProps) => {
                   <nav className="flex-1 space-y-1 p-4">
                     <NavLinks />
                   </nav>
+                  {/* Upgrade CTA for free users */}
+                  {!isPro && (
+                    <div className="px-4 pb-2">
+                      <Link to="/pricing" onClick={() => setMobileMenuOpen(false)}>
+                        <button className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-semibold hover:opacity-90 transition-opacity">
+                          <Sparkles className="h-4 w-4" />
+                          Upgrade to Pro
+                        </button>
+                      </Link>
+                    </div>
+                  )}
                   <div className="border-t p-4">
                     <Button
                       variant="outline"
@@ -103,9 +114,23 @@ const AppLayout = ({ children }: AppLayoutProps) => {
 
           <div className="flex items-center gap-4">
             <ThemeToggle />
+            {isPro && (
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-orange-500 to-amber-500 text-white">
+                <Zap className="h-2.5 w-2.5" />
+                {userPlan === 'premium' ? 'PREMIUM' : 'PRO'}
+              </span>
+            )}
             <span className="hidden text-sm text-muted-foreground sm:inline-block">
               {user?.name}
             </span>
+            {!isPro && (
+              <Link to="/pricing" className="hidden md:inline-flex">
+                <Button size="sm" className="bg-gradient-to-r from-orange-500 to-amber-500 text-white border-0 hover:opacity-90 text-xs">
+                  <Sparkles className="h-3 w-3 mr-1" />
+                  Upgrade
+                </Button>
+              </Link>
+            )}
             <Button variant="outline" size="sm" onClick={logout} className="hidden md:inline-flex">
               Logout
             </Button>
