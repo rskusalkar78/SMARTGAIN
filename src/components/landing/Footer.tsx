@@ -1,21 +1,24 @@
+import { Link } from 'react-router-dom';
 import { Dumbbell, Heart } from 'lucide-react';
 
 const footerLinks = {
   product: [
-    { label: 'Calculator', href: '#' },
-    { label: 'Workout Plans', href: '#' },
-    { label: 'Meal Planning', href: '#' },
+    { label: 'Calculator', href: '#', external: false },
+    { label: 'Pricing', href: '/pricing', external: false },
+    { label: 'Workout Plans', href: '#', external: false },
+    { label: 'Meal Planning', href: '#', external: false },
   ],
   resources: [
-    { label: 'Science', href: '#science-principles' },
-    { label: 'How It Works', href: '#' },
-    { label: 'Success Stories', href: '#' },
+    { label: 'Science', href: '#science-principles', external: false },
+    { label: 'How It Works', href: '#', external: false },
+    { label: 'Success Stories', href: '#', external: false },
   ],
   legal: [
-    { label: 'Privacy', href: '#' },
-    { label: 'Terms', href: '#' },
+    { label: 'Privacy', href: '#', external: false },
+    { label: 'Terms', href: '#', external: false },
   ],
 };
+
 
 export function Footer() {
   return (
@@ -44,12 +47,21 @@ export function Footer() {
             <ul className="space-y-3">
               {footerLinks.product.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {link.label}
-                  </a>
+                  {link.href.startsWith('/') ? (
+                    <Link
+                      to={link.href}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
