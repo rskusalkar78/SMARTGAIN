@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, TrendingUp, Flame, Dumbbell, Calendar } from 'lucide-react';
 import AppLayout from '@/components/layout/AppLayout';
 import { TimeRangeSelector, TimeRange } from '@/components/features/TimeRangeSelector';
+import PremiumFeatureGate from '@/components/PremiumFeatureGate';
 
 // Lazy load heavy charting components
 const WeightChart = React.lazy(() => import('@/components/features/charts/WeightChart').then(m => ({ default: m.WeightChart })));
@@ -22,8 +23,9 @@ import { Progress as ProgressBar } from '@/components/ui/progress';
 import { format, differenceInDays, addDays, startOfWeek, endOfWeek, isWithinInterval, parseISO } from 'date-fns';
 
 export function Progress() {
-  const { user } = useAuth();
+  const { user, isPro } = useAuth();
   const [timeRange, setTimeRange] = useState<TimeRange>('30d');
+
 
   // Load plan and all real logged data synchronously (lazy initializer prevents null on first render)
   const [activePlan] = useState<any>(() => {

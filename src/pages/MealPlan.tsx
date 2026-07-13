@@ -1,6 +1,3 @@
-// SmartGain Frontend - Meal Plan Page
-// Display user's personalized meal plan organized by day and meal type
-
 import { useQuery } from '@tanstack/react-query';
 import AppLayout from '@/components/layout/AppLayout';
 import { nutritionApi } from '@/api/endpoints';
@@ -13,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MealCard from '@/components/features/MealCard';
 import { MealPlan as MealPlanType } from '@/api/types';
 import { format, parseISO } from 'date-fns';
+import PremiumFeatureGate from '@/components/PremiumFeatureGate';
+
 
 export function MealPlan() {
   // Fetch meal plan from backend (Req 10.1)
@@ -73,22 +72,28 @@ export function MealPlan() {
             <h1 className="text-3xl font-bold">Meal Plan</h1>
           </div>
           
-          <Card className="border-dashed">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                <ChefHat className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <CardTitle>No Meal Plan Yet</CardTitle>
-              <CardDescription>
-                Generate a personalized meal plan based on your goals and preferences
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex justify-center pb-6">
-              <Button onClick={() => window.location.href = '/calculator'}>
-                Generate Meal Plan
-              </Button>
-            </CardContent>
-          </Card>
+          <PremiumFeatureGate
+            requiredPlan="pro"
+            featureName="AI Meal Planner"
+            message="Generate personalized AI-powered meal plans based on your goals, dietary preferences, and macros. Upgrade to Pro to unlock."
+          >
+            <Card className="border-dashed">
+              <CardHeader className="text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+                  <ChefHat className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <CardTitle>No Meal Plan Yet</CardTitle>
+                <CardDescription>
+                  Generate a personalized AI meal plan based on your goals and preferences
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex justify-center pb-6">
+                <Button onClick={() => window.location.href = '/calculator'}>
+                  Generate AI Meal Plan
+                </Button>
+              </CardContent>
+            </Card>
+          </PremiumFeatureGate>
         </div>
       </AppLayout>
     );

@@ -1,7 +1,4 @@
-// SmartGain Frontend - Profile Page
-// User profile management with personal info, goals, and preferences
-
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,8 +28,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/use-toast';
-import { AlertCircle, Save, User, Target, Settings } from 'lucide-react';
+import { AlertCircle, Save, User, Target, Settings, CreditCard, Zap, Crown, Dumbbell, CheckCircle, XCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { subscriptionApi } from '@/api/endpoints/subscription';
 
 // ============================================================================
 // Validation Schemas
@@ -59,6 +59,8 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 export const Profile = () => {
     const { toast } = useToast();
     const queryClient = useQueryClient();
+    const { subscription, userPlan, isPro, isPremium, updateSubscription } = useAuth();
+    const [cancellingSubscription, setCancellingSubscription] = useState(false);
 
     // Fetch user profile
     const { data: user, isLoading, isError, error } = useQuery({
@@ -219,7 +221,7 @@ export const Profile = () => {
                 </div>
 
                 <Tabs defaultValue="personal" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
+                    <TabsList className="grid w-full grid-cols-4">
                         <TabsTrigger value="personal" className="flex items-center gap-2">
                             <User className="h-4 w-4" />
                             <span className="hidden sm:inline">Personal Info</span>
@@ -231,6 +233,10 @@ export const Profile = () => {
                         <TabsTrigger value="preferences" className="flex items-center gap-2">
                             <Settings className="h-4 w-4" />
                             <span className="hidden sm:inline">Preferences</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="subscription" className="flex items-center gap-2">
+                            <CreditCard className="h-4 w-4" />
+                            <span className="hidden sm:inline">Subscription</span>
                         </TabsTrigger>
                     </TabsList>
 
@@ -449,6 +455,129 @@ export const Profile = () => {
 
                         </form>
                     </Form>
+
+                    {/* ======================================================
+                        SUBSCRIPTION TAB
+                    ====================================================== */}
+                    <TabsContent value="subscription" className="mt-6 space-y-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Current Plan</CardTitle>
+                                <CardDescription>Manage your SmartGain subscription</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                {/* Plan Badge */}
+                                <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/50 border border-border/50">
+                                    <div className={`h-12 w-12 rounded-2xl flex items-center justify-center ${
+                                        isPremium ? 'bg-gradient-to-br from-violet-500 to-purple-600' :
+                                        isPro ? 'bg-gradient-to-br from-orange-500 to-amber-500' :
+                                        'bg-muted'
+                                    }`}>
+                                        {isPremium ? <Crown className="h-6 w-6 text-white" /> :
+                                         isPro ? <Zap className="h-6 w-6 text-white" /> :
+                                         <Dumbbell className="h-6 w-6 text-muted-foreground" />}
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="font-bold capitalize">
+                                            {isPremium ? 'SmartGain Premium' : isPro ? 'SmartGain Pro' : 'Free Plan'}
+                                        </p>
+                                        <p className="text-sm text-muted-foreground capitalize">
+                                            Status: <span className={`font-medium ${
+                                                subscription?.subscriptionStatus === 'active' ? 'text-green-600 dark:text-green-400' :
+                                                subscription?.subscriptionStatus === 'cancelled' ? 'text-amber-600 dark:text-amber-400' :
+                                                'text-muted-foreground'
+                                            }`}>{subscription?.subscriptionStatus || 'inactive'}</span>
+                                        </p>
+                                    </div>
+                                    {!isPro && (
+                                        <Link to="/pricing">
+                                            <Button size="sm" className="bg-gradient-to-r from-orange-500 to-amber-500 text-white border-0 hover:opacity-90">
+                                                Upgrade
+                                            </Button>
+                                        </Link>
+                                    )}
+                                </div>
+
+                                {/* Billing Details (only for paid plans) */}
+                                {isPro && subscription && (
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="p-3 rounded-lg bg-muted/30 border border-border/40">
+                                            <p className="text-xs text-muted-foreground">Billing Cycle</p>
+                                            <p className="font-semibold capitalize mt-1">{subscription.billingCycle || 'Monthly'}</p>
+                                        </div>
+                                        <div className="p-3 rounded-lg bg-muted/30 border border-border/40">
+                                            <p className="text-xs text-muted-foreground">Auto-Renew</p>
+                                            <p className="font-semibold mt-1">{subscription.autoRenew ? 'Yes' : 'No'}</p>
+                                        </div>
+                                        {subscription.subscriptionStart && (
+                                            <div className="p-3 rounded-lg bg-muted/30 border border-border/40">
+                                                <p className="text-xs text-muted-foreground">Started</p>
+                                                <p className="font-semibold mt-1">
+                                                    {new Date(subscription.subscriptionStart).toLocaleDateString('en-IN')}
+                                                </p>
+                                            </div>
+                                        )}
+                                        {subscription.subscriptionEnd && (
+                                            <div className="p-3 rounded-lg bg-muted/30 border border-border/40">
+                                                <p className="text-xs text-muted-foreground">
+                                                    {subscription.subscriptionStatus === 'cancelled' ? 'Access Until' : 'Renews On'}
+                                                </p>
+                                                <p className="font-semibold mt-1">
+                                                    {new Date(subscription.subscriptionEnd).toLocaleDateString('en-IN')}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {/* Action Buttons */}
+                                <div className="flex flex-col sm:flex-row gap-3">
+                                    {!isPro ? (
+                                        <Link to="/pricing" className="flex-1">
+                                            <Button className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white border-0 hover:opacity-90">
+                                                <Zap className="h-4 w-4 mr-2" />
+                                                Upgrade to Pro — ₹199/month
+                                            </Button>
+                                        </Link>
+                                    ) : userPlan !== 'premium' ? (
+                                        <Link to="/pricing" className="flex-1">
+                                            <Button variant="outline" className="w-full">
+                                                <Crown className="h-4 w-4 mr-2" />
+                                                Upgrade to Premium
+                                            </Button>
+                                        </Link>
+                                    ) : null}
+
+                                    {isPro && subscription?.subscriptionStatus === 'active' && (
+                                        <Button
+                                            variant="outline"
+                                            className="text-destructive hover:text-destructive"
+                                            disabled={cancellingSubscription}
+                                            onClick={async () => {
+                                                if (!confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your billing period.')) return;
+                                                setCancellingSubscription(true);
+                                                try {
+                                                    await subscriptionApi.cancelSubscription();
+                                                    updateSubscription({ ...subscription!, subscriptionStatus: 'cancelled', autoRenew: false });
+                                                    toast({ title: 'Subscription cancelled', description: 'You retain access until the end of your billing period.' });
+                                                } catch (err) {
+                                                    toast({ title: 'Error', description: 'Failed to cancel subscription. Please try again.', variant: 'destructive' });
+                                                } finally {
+                                                    setCancellingSubscription(false);
+                                                }
+                                            }}
+                                        >
+                                            {cancellingSubscription ? 'Cancelling...' : 'Cancel Subscription'}
+                                        </Button>
+                                    )}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Payment History */}
+                        <PaymentHistorySection />
+                    </TabsContent>
+
                 </Tabs>
             </div>
         </AppLayout>
@@ -456,3 +585,63 @@ export const Profile = () => {
 };
 
 export default Profile;
+
+// ============================================================================
+// Payment History Section (sub-component used in Subscription tab)
+// ============================================================================
+
+function PaymentHistorySection() {
+    const { data, isLoading } = useQuery({
+        queryKey: ['paymentHistory'],
+        queryFn: subscriptionApi.getPaymentHistory,
+    });
+
+    const payments = data?.payments || [];
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Payment History</CardTitle>
+                <CardDescription>Your billing receipts and transaction history</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {isLoading ? (
+                    <div className="space-y-2">
+                        {[1, 2].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+                    </div>
+                ) : payments.length === 0 ? (
+                    <div className="text-center py-8">
+                        <CreditCard className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-sm text-muted-foreground">No payment history yet</p>
+                        <Link to="/pricing" className="text-xs text-primary hover:underline mt-1 inline-block">
+                            View plans →
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-border/40">
+                        {payments.map((payment: any, i: number) => (
+                            <div key={payment._id || i} className="flex items-center justify-between py-3">
+                                <div>
+                                    <p className="text-sm font-medium capitalize">{payment.plan} Plan — {payment.billingCycle}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {new Date(payment.paidAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                        {' · '}{payment.paymentId?.slice(-8) || 'N/A'}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <span className="text-sm font-semibold">₹{(payment.amount / 100).toLocaleString('en-IN')}</span>
+                                    {payment.status === 'success' ? (
+                                        <CheckCircle className="h-4 w-4 text-green-500" />
+                                    ) : (
+                                        <XCircle className="h-4 w-4 text-destructive" />
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+

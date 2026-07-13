@@ -1,6 +1,3 @@
-// SmartGain Frontend - Workout Plan Page
-// Display user's personalized workout plan organized by day and muscle group
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AppLayout from '@/components/layout/AppLayout';
 import { workoutApi } from '@/api/endpoints/workout';
@@ -14,6 +11,7 @@ import ExerciseCard from '@/components/features/ExerciseCard';
 import { WorkoutPlan as WorkoutPlanType } from '@/api/types';
 import { format, parseISO } from 'date-fns';
 import { toast } from '@/hooks/use-toast';
+import PremiumFeatureGate from '@/components/PremiumFeatureGate';
 
 export function WorkoutPlan() {
   const queryClient = useQueryClient();
@@ -100,40 +98,46 @@ export function WorkoutPlan() {
             <h1 className="text-3xl font-bold">Workout Plan</h1>
           </div>
           
-          <Card className="border-dashed">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                <Dumbbell className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <CardTitle>No Workout Plan Yet</CardTitle>
-              <CardDescription>
-                Generate a personalized workout plan based on your goals and preferences
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center gap-3 pb-6">
-              <Button 
-                onClick={handleGeneratePlan}
-                disabled={generatePlanMutation.isPending}
-                className="min-w-[200px]"
-              >
-                {generatePlanMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating Plan...
-                  </>
-                ) : (
-                  'Generate Workout Plan'
-                )}
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => window.location.href = '/calculator'}
-                className="text-sm"
-              >
-                Update Goals First
-              </Button>
-            </CardContent>
-          </Card>
+          <PremiumFeatureGate
+            requiredPlan="pro"
+            featureName="AI Workout Generator"
+            message="Generate a personalized AI-powered workout plan adapted to your fitness level, goals, and schedule. Upgrade to Pro to unlock."
+          >
+            <Card className="border-dashed">
+              <CardHeader className="text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+                  <Dumbbell className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <CardTitle>No Workout Plan Yet</CardTitle>
+                <CardDescription>
+                  Generate a personalized workout plan based on your goals and preferences
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center gap-3 pb-6">
+                <Button 
+                  onClick={handleGeneratePlan}
+                  disabled={generatePlanMutation.isPending}
+                  className="min-w-[200px]"
+                >
+                  {generatePlanMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Generating Plan...
+                    </>
+                  ) : (
+                    'Generate AI Workout Plan'
+                  )}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => window.location.href = '/calculator'}
+                  className="text-sm"
+                >
+                  Update Goals First
+                </Button>
+              </CardContent>
+            </Card>
+          </PremiumFeatureGate>
         </div>
       </AppLayout>
     );
