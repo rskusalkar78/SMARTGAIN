@@ -4,7 +4,7 @@
 import React, { createContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { authApi } from '@/api/endpoints/auth';
 import { setAccessToken, getAccessToken } from '@/api/client';
-import { User, LoginCredentials, RegisterData } from '@/api/types';
+import { User, LoginCredentials, RegisterData, SubscriptionPlan, SubscriptionInfo } from '@/api/types';
 
 // ============================================================================
 // Types
@@ -18,6 +18,12 @@ export interface AuthContextValue {
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   refreshToken: () => Promise<void>;
+  // Subscription helpers
+  userPlan: SubscriptionPlan;
+  isPro: boolean;
+  isPremium: boolean;
+  subscription: SubscriptionInfo | null;
+  updateSubscription: (info: SubscriptionInfo) => void;
 }
 
 interface AuthProviderProps {
@@ -37,6 +43,7 @@ export const AuthContext = createContext<AuthContextValue | undefined>(undefined
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
 
   // ============================================================================
   // Token Refresh Function
@@ -71,12 +78,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       // Store user data in state
       setUser(response.user);
+
+      // Extract subscription info if returned by backend
+      if ((response.user as any)?.subscription) {
+        setSubscription((response.user as any).subscription as SubscriptionInfo);
+      }
       
       // Refresh token is stored in httpOnly cookie by the backend
     } catch (error) {
       // Clear any existing auth state on login failure
       setUser(null);
       setAccessToken(null);
+      setSubscription(null);
       throw error;
     }
   }, []);
@@ -94,12 +107,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       // Store user data in state
       setUser(response.user);
+
+      // New users start on free plan
+      setSubscription({
+        currentPlan: 'free',
+        subscriptionStatus: 'inactive',
+        billingCycle: 'monthly',
+        autoRenew: false,
+      });
       
       // Refresh token is stored in httpOnly cookie by the backend
     } catch (error) {
       // Clear any existing auth state on registration failure
       setUser(null);
       setAccessToken(null);
+      setSubscription(null);
       throw error;
     }
   }, []);
@@ -121,7 +143,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Always clear local auth state
       setUser(null);
       setAccessToken(null);
+      setSubscription(null);
     }
+  }, []);
+
+  // ============================================================================
+  // Update Subscription (called after successful payment)
+  // ============================================================================
+
+  const updateSubscription = useCallback((info: SubscriptionInfo) => {
+    setSubscription(info);
   }, []);
 
   // ============================================================================
@@ -137,6 +168,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         // Refresh failed, user needs to log in again
         setUser(null);
         setAccessToken(null);
+        setSubscription(null);
       }
     };
 
@@ -157,22 +189,33 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       
       try {
-        // Check if we have a token in memory (from previous session)
+        // Check if we have a token in localStorage
         const token = getAccessToken();
         
-        if (!token) {
-          // No token in memory, try to refresh using httpOnly cookie
+        if (token) {
+          try {
+            // Verify token and fetch the user profile from backend
+            const verifiedUser = await authApi.verify();
+            setUser(verifiedUser);
+            
+            // Populate subscription if exists
+            if ((verifiedUser as any).subscription) {
+              setSubscription((verifiedUser as any).subscription);
+            }
+          } catch (error) {
+            // Token is expired/invalid, clear auth state
+            setAccessToken(null);
+            setUser(null);
+            setSubscription(null);
+          }
+        } else {
+          // No token in memory, try to refresh using httpOnly cookie (fallback)
           try {
             await refreshToken();
-            // If refresh succeeds, we need to fetch user data
-            // For now, we'll assume the backend returns user data with refresh
-            // In a production app, you might need a separate /auth/me endpoint
           } catch (error) {
-            // No valid session, user is not authenticated
             setUser(null);
           }
         }
-        // If we have a token, the user state should already be set
       } catch (error) {
         if (import.meta.env.DEV) {
           console.error('Auth initialization error:', error);
@@ -187,6 +230,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, [refreshToken]);
 
   // ============================================================================
+  // Derived Subscription State
+  // ============================================================================
+
+  const userPlan: SubscriptionPlan = subscription?.currentPlan || 'free';
+  const isPro = userPlan === 'pro' || userPlan === 'premium';
+  const isPremium = userPlan === 'premium';
+
+  // ============================================================================
   // Context Value
   // ============================================================================
 
@@ -198,6 +249,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     register,
     logout,
     refreshToken,
+    // Subscription
+    userPlan,
+    isPro,
+    isPremium,
+    subscription,
+    updateSubscription,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
