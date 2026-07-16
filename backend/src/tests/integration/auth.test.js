@@ -1,12 +1,44 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import createApp from '../../app.js';
+import User from '../../models/User.js';
+import authService from '../../services/auth/authService.js';
 
 describe('Authentication API Integration', () => {
   let app;
+  let token;
+  let testUser;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     app = createApp();
+    
+    // Create a test user for auth validation tests
+    testUser = new User({
+      email: 'integration-test-profile@example.com',
+      password: 'TestPass123',
+      profile: {
+        name: 'Test User',
+        age: 25,
+        gender: 'male',
+        height: 175,
+        currentWeight: 70,
+        targetWeight: 80,
+        activityLevel: 'moderate',
+        fitnessLevel: 'beginner'
+      },
+      goals: {
+        weeklyWeightGain: 0.5,
+        goalIntensity: 'moderate'
+      }
+    });
+    await testUser.save();
+    token = authService.generateToken(testUser);
+  });
+
+  afterAll(async () => {
+    if (testUser) {
+      await User.findByIdAndDelete(testUser._id);
+    }
   });
 
   describe('POST /api/v1/auth/register', () => {
@@ -133,7 +165,7 @@ describe('Authentication API Integration', () => {
     it('should return validation error for empty update', async () => {
       const response = await request(app)
         .put('/api/v1/auth/profile')
-        .set('Authorization', 'Bearer invalid-token')
+        .set('Authorization', `Bearer ${token}`)
         .send({})
         .expect(400);
 
