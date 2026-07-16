@@ -122,7 +122,7 @@ describe('Property 11: Rate Limiting Enforcement', () => {
 
   describe('Rate Limit Configuration Validation', () => {
     it('should enforce rate limits per IP address', async () => {
-      fc.assert(
+      await fc.assert(
         fc.asyncProperty(
           fc.array(fc.string(), { minLength: 1, maxLength: 5 }),
           async (paths) => {
@@ -146,7 +146,7 @@ describe('Property 11: Rate Limiting Enforcement', () => {
     });
 
     it('should handle malformed requests without bypassing rate limits', async () => {
-      fc.assert(
+      await fc.assert(
         fc.asyncProperty(
           fc.oneof(
             fc.record({ malformed: fc.string() }),
@@ -233,7 +233,7 @@ describe('Property 11: Rate Limiting Enforcement', () => {
     });
 
     it('should handle edge cases in rate limiting gracefully', async () => {
-      fc.assert(
+      await fc.assert(
         fc.asyncProperty(
           fc.record({
             userAgent: fc.option(fc.string()),
