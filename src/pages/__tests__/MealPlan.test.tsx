@@ -18,6 +18,9 @@ vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     user: { name: 'Test User', email: 'test@example.com' },
     isAuthenticated: true,
+    userPlan: 'pro',
+    isPro: true,
+    isPremium: false,
     logout: vi.fn(),
   }),
 }));
@@ -68,7 +71,7 @@ describe('MealPlan Page', () => {
     const heading = await screen.findByText('No Meal Plan Yet');
     expect(heading).toBeTruthy();
     
-    const button = screen.getByText('Generate Meal Plan');
+    const button = screen.getByText('Generate AI Meal Plan');
     expect(button).toBeTruthy();
   });
 

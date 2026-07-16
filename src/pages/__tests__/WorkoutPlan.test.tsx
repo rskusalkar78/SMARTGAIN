@@ -30,6 +30,18 @@ vi.mock('@/components/features/ExerciseCard', () => ({
   default: ({ exercise }: { exercise: any }) => <div data-testid="exercise-card">{exercise.name}</div>,
 }));
 
+// Mock the AuthContext
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { name: 'Test User', email: 'test@example.com' },
+    isAuthenticated: true,
+    userPlan: 'pro',
+    isPro: true,
+    isPremium: false,
+    logout: vi.fn(),
+  }),
+}));
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -80,7 +92,7 @@ describe('WorkoutPlan Page', () => {
 
     await waitFor(() => {
       expect(screen.getByText('No Workout Plan Yet')).toBeInTheDocument();
-      expect(screen.getByText('Generate Workout Plan')).toBeInTheDocument();
+      expect(screen.getByText('Generate AI Workout Plan')).toBeInTheDocument();
     });
   });
 
