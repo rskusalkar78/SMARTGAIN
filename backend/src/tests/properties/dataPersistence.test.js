@@ -25,7 +25,7 @@ describe('Property 7: Data Persistence Completeness', () => {
       expect(schema.paths.userId).toBeDefined();
       expect(schema.paths.weight).toBeDefined();
       expect(schema.paths.date).toBeDefined();
-      expect(schema.paths.measurements).toBeDefined();
+      expect(schema.paths['measurements.chest']).toBeDefined();
     });
 
     it('should have required field validations', () => {
@@ -41,13 +41,13 @@ describe('Property 7: Data Persistence Completeness', () => {
 
     it('should have indexes for query performance', () => {
       // Property: Performance indexes are configured
-      const indexes = BodyStats.collection.getIndexes();
+      const indexes = BodyStats.schema.indexes();
       expect(indexes).toBeDefined();
       // Compound index on userId and date should exist
-      const hasUserDateIndex = Object.keys(indexes).some(key => 
-        key.includes('userId') && key.includes('date')
+      const hasUserDateIndex = indexes.some(idx => 
+        idx[0] && idx[0].userId !== undefined && idx[0].date !== undefined
       );
-      expect(hasUserDateIndex || indexes['_id_']).toBeDefined();
+      expect(hasUserDateIndex).toBe(true);
     });
   });
 
@@ -58,7 +58,7 @@ describe('Property 7: Data Persistence Completeness', () => {
       expect(schema).toBeDefined();
       expect(schema.paths.userId).toBeDefined();
       expect(schema.paths.meals).toBeDefined();
-      expect(schema.paths.dailyTotals).toBeDefined();
+      expect(schema.paths['dailyTotals.calories']).toBeDefined();
       expect(schema.paths.date).toBeDefined();
     });
 
@@ -72,13 +72,10 @@ describe('Property 7: Data Persistence Completeness', () => {
 
     it('should have daily totals fields', () => {
       // Property: Daily totals aggregation fields exist
-      const dailyTotalsPath = CalorieLog.schema.paths.dailyTotals;
-      expect(dailyTotalsPath).toBeDefined();
-      const schema = dailyTotalsPath.schema;
-      expect(schema.paths.calories).toBeDefined();
-      expect(schema.paths.protein).toBeDefined();
-      expect(schema.paths.carbs).toBeDefined();
-      expect(schema.paths.fat).toBeDefined();
+      expect(CalorieLog.schema.paths['dailyTotals.calories']).toBeDefined();
+      expect(CalorieLog.schema.paths['dailyTotals.protein']).toBeDefined();
+      expect(CalorieLog.schema.paths['dailyTotals.carbs']).toBeDefined();
+      expect(CalorieLog.schema.paths['dailyTotals.fat']).toBeDefined();
     });
   });
 
