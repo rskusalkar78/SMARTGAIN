@@ -140,32 +140,61 @@ apiClient.interceptors.response.use(
     if (!error.response) {
       return Promise.reject(
         new ApiError(
-          'Unable to connect. Please check your internet connection.',
+          'Internet connection lost',
           0
         )
       );
     }
 
     // Parse API error response
-    const apiErrorResponse = error.response.data;
-    
-    // Handle validation errors (400)
-    if (error.response.status === 400 && apiErrorResponse?.errors) {
-      return Promise.reject(
-        new ApiError(
-          apiErrorResponse.message || 'Validation failed',
-          400,
-          apiErrorResponse.errors
-        )
-      );
+    const apiErrorResponse = error.response.data as any;
+    const backendError = apiErrorResponse?.error;
+    const statusCode = error.response.status;
+
+    // Convert array of details (from Joi validation error) to frontend expected record
+    const fieldErrors: Record<string, string[]> = {};
+    if (backendError?.details && Array.isArray(backendError.details)) {
+      backendError.details.forEach((detail: any) => {
+        const fieldName = detail.field;
+        if (fieldName) {
+          if (!fieldErrors[fieldName]) {
+            fieldErrors[fieldName] = [];
+          }
+          fieldErrors[fieldName].push(detail.message);
+        }
+      });
     }
 
-    // Handle other errors
+    // Determine the base error message
+    let errorMessage = backendError?.message || apiErrorResponse?.message || 'Something went wrong. Please try again.';
+
+    // Map according to specifications
+    if (statusCode === 409 || errorMessage.toLowerCase().includes('already registered') || errorMessage.toLowerCase().includes('already exists')) {
+      errorMessage = 'Email already registered';
+    } else if (statusCode === 401) {
+      errorMessage = 'Invalid email or password';
+    } else if (statusCode === 400) {
+      const detailsString = JSON.stringify(backendError?.details || '').toLowerCase();
+      const messageString = errorMessage.toLowerCase();
+      if (detailsString.includes('email') || messageString.includes('email')) {
+        errorMessage = 'Invalid email';
+      } else if (detailsString.includes('password') || messageString.includes('password')) {
+        errorMessage = 'Weak password';
+      }
+    } else if (statusCode >= 500) {
+      const lowerMsg = errorMessage.toLowerCase();
+      if (lowerMsg.includes('connect') || lowerMsg.includes('mongo') || lowerMsg.includes('database')) {
+        errorMessage = 'Authentication service unavailable';
+      } else {
+        errorMessage = 'Server temporarily unavailable';
+      }
+    }
+
     return Promise.reject(
       new ApiError(
-        apiErrorResponse?.message || 'Something went wrong. Please try again.',
-        error.response.status,
-        apiErrorResponse?.errors
+        errorMessage,
+        statusCode,
+        Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
       )
     );
   }

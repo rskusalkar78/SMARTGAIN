@@ -76,7 +76,7 @@ function classifyApiError(error: ApiError): ClassifiedError {
     return {
       type: ErrorType.NETWORK,
       message: error.message,
-      userMessage: 'Unable to connect. Please check your internet connection.',
+      userMessage: 'Internet connection lost',
       statusCode,
       originalError: error,
     };
@@ -87,7 +87,7 @@ function classifyApiError(error: ApiError): ClassifiedError {
     return {
       type: ErrorType.AUTHENTICATION,
       message: error.message,
-      userMessage: 'Your session has expired. Please log in again.',
+      userMessage: error.message || 'Invalid email or password. Please try again.',
       statusCode,
       originalError: error,
     };
@@ -95,10 +95,16 @@ function classifyApiError(error: ApiError): ClassifiedError {
 
   // Validation errors (400)
   if (statusCode === 400) {
+    let userMessage = error.message;
+    if (error.message.toLowerCase().includes('email')) {
+      userMessage = 'Invalid email';
+    } else if (error.message.toLowerCase().includes('password')) {
+      userMessage = 'Weak password';
+    }
     return {
       type: ErrorType.VALIDATION,
       message: error.message,
-      userMessage: error.message || 'Please check your input and try again.',
+      userMessage: userMessage || 'Please check your input and try again.',
       statusCode,
       fieldErrors: error.errors,
       originalError: error,
@@ -127,12 +133,28 @@ function classifyApiError(error: ApiError): ClassifiedError {
     };
   }
 
+  // Conflict errors (409)
+  if (statusCode === 409) {
+    return {
+      type: ErrorType.CLIENT,
+      message: error.message,
+      userMessage: 'Email already registered',
+      statusCode,
+      originalError: error,
+    };
+  }
+
   // Server errors (500+)
   if (statusCode >= 500) {
+    const lowerMsg = error.message.toLowerCase();
+    const userMessage = (lowerMsg.includes('connect') || lowerMsg.includes('mongo') || lowerMsg.includes('database'))
+      ? 'Authentication service unavailable'
+      : 'Server temporarily unavailable';
+      
     return {
       type: ErrorType.SERVER,
       message: error.message,
-      userMessage: 'Something went wrong on our end. Please try again later.',
+      userMessage,
       statusCode,
       originalError: error,
     };
