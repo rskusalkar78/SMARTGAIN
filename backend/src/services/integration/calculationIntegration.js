@@ -1,5 +1,5 @@
 import { calculateBMR } from '../calculation/bmrCalculator.js';
-import { calculateTDEE, calculateWeightGainCalories } from '../calculation/tdeeCalculator.js';
+import { calculateTDEE, calculateWeightGainCalories, calculateTotalCalorieTarget } from '../calculation/tdeeCalculator.js';
 import { calculateMacroTargets } from '../nutrition/macroCalculator.js';
 import logger from '../../utils/logger.js';
 
@@ -11,16 +11,17 @@ import logger from '../../utils/logger.js';
 export async function recalculateUserMetrics(user) {
   try {
     const { age, gender, height, currentWeight, activityLevel } = user.profile;
-    const { goalIntensity } = user.goals;
+    const { weeklyWeightGain, goalIntensity } = user.goals;
 
     // Calculate BMR
-    const bmr = calculateBMR(currentWeight, height, age, gender);
+    const bmr = calculateBMR({ age, gender, weight: currentWeight, height });
     
     // Calculate TDEE
     const tdee = calculateTDEE(bmr, activityLevel);
     
     // Calculate weight gain calories
-    const weightGainCalories = calculateWeightGainCalories(tdee, goalIntensity);
+    const calorieSurplus = calculateWeightGainCalories(weeklyWeightGain, goalIntensity);
+    const weightGainCalories = calculateTotalCalorieTarget(tdee, calorieSurplus);
     
     // Calculate macro targets
     const macroResult = calculateMacroTargets(
