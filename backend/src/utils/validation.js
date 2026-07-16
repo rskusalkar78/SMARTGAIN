@@ -19,80 +19,81 @@ export const registerSchema = Joi.object({
       'string.pattern.base': 'Password must contain at least one uppercase letter, one lowercase letter, and one number',
       'any.required': 'Password is required'
     }),
+
+  name: Joi.string()
+    .trim()
+    .max(100)
+    .required()
+    .messages({
+      'string.max': 'Name cannot exceed 100 characters',
+      'any.required': 'Name is required'
+    }),
   
   profile: Joi.object({
     name: Joi.string()
       .trim()
       .max(100)
-      .required()
+      .optional()
       .messages({
-        'string.max': 'Name cannot exceed 100 characters',
-        'any.required': 'Name is required'
+        'string.max': 'Name cannot exceed 100 characters'
       }),
     
     age: Joi.number()
       .integer()
       .min(13)
       .max(120)
-      .required()
+      .optional()
       .messages({
         'number.min': 'Age must be at least 13 years',
-        'number.max': 'Age cannot exceed 120 years',
-        'any.required': 'Age is required'
+        'number.max': 'Age cannot exceed 120 years'
       }),
     
     gender: Joi.string()
       .valid('male', 'female')
-      .required()
+      .optional()
       .messages({
-        'any.only': 'Gender must be either male or female',
-        'any.required': 'Gender is required'
+        'any.only': 'Gender must be either male or female'
       }),
     
     height: Joi.number()
       .min(100)
       .max(250)
-      .required()
+      .optional()
       .messages({
         'number.min': 'Height must be at least 100 cm',
-        'number.max': 'Height cannot exceed 250 cm',
-        'any.required': 'Height is required'
+        'number.max': 'Height cannot exceed 250 cm'
       }),
     
     currentWeight: Joi.number()
       .min(30)
       .max(300)
-      .required()
+      .optional()
       .messages({
         'number.min': 'Weight must be at least 30 kg',
-        'number.max': 'Weight cannot exceed 300 kg',
-        'any.required': 'Current weight is required'
+        'number.max': 'Weight cannot exceed 300 kg'
       }),
     
     targetWeight: Joi.number()
       .min(30)
       .max(300)
-      .required()
+      .optional()
       .messages({
         'number.min': 'Target weight must be at least 30 kg',
-        'number.max': 'Target weight cannot exceed 300 kg',
-        'any.required': 'Target weight is required'
+        'number.max': 'Target weight cannot exceed 300 kg'
       }),
     
     activityLevel: Joi.string()
       .valid('sedentary', 'light', 'moderate', 'very', 'extreme')
-      .required()
+      .optional()
       .messages({
-        'any.only': 'Activity level must be one of: sedentary, light, moderate, very, extreme',
-        'any.required': 'Activity level is required'
+        'any.only': 'Activity level must be one of: sedentary, light, moderate, very, extreme'
       }),
     
     fitnessLevel: Joi.string()
       .valid('beginner', 'intermediate', 'advanced')
-      .required()
+      .optional()
       .messages({
-        'any.only': 'Fitness level must be one of: beginner, intermediate, advanced',
-        'any.required': 'Fitness level is required'
+        'any.only': 'Fitness level must be one of: beginner, intermediate, advanced'
       }),
     
     dietaryPreferences: Joi.array()
@@ -105,17 +106,16 @@ export const registerSchema = Joi.object({
     healthConditions: Joi.array()
       .items(Joi.string().trim())
       .default([])
-  }).required(),
+  }).optional(),
   
   goals: Joi.object({
     weeklyWeightGain: Joi.number()
       .min(0.1)
       .max(2.0)
-      .required()
+      .optional()
       .messages({
         'number.min': 'Weekly weight gain must be at least 0.1 kg',
-        'number.max': 'Weekly weight gain cannot exceed 2.0 kg for safety',
-        'any.required': 'Weekly weight gain goal is required'
+        'number.max': 'Weekly weight gain cannot exceed 2.0 kg for safety'
       }),
     
     targetDate: Joi.date()
@@ -127,15 +127,15 @@ export const registerSchema = Joi.object({
     
     goalIntensity: Joi.string()
       .valid('conservative', 'moderate', 'aggressive')
-      .required()
+      .optional()
       .messages({
-        'any.only': 'Goal intensity must be one of: conservative, moderate, aggressive',
-        'any.required': 'Goal intensity is required'
+        'any.only': 'Goal intensity must be one of: conservative, moderate, aggressive'
       })
-  }).required()
+  }).optional()
 }).custom((value, helpers) => {
   // Custom validation: target weight must be greater than current weight
-  if (value.profile.targetWeight <= value.profile.currentWeight) {
+  if (value.profile?.targetWeight && value.profile?.currentWeight && 
+      value.profile.targetWeight <= value.profile.currentWeight) {
     return helpers.error('custom.targetWeight');
   }
   return value;

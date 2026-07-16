@@ -65,8 +65,18 @@ class AuthService {
         throw new Error('User with this email already exists');
       }
 
+      // Map root-level name to profile.name for the Mongoose model, preserving other fields
+      const { name, ...rest } = userData;
+      const mappedData = {
+        ...rest,
+        profile: {
+          ...(userData.profile || {}),
+          name: name || (userData.profile && userData.profile.name)
+        }
+      };
+
       // Create new user (password will be hashed by pre-save middleware)
-      const user = new User(userData);
+      const user = new User(mappedData);
       
       // Calculate initial metrics if profile data is complete
       if (user.profile.age && user.profile.height && user.profile.currentWeight && 

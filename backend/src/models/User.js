@@ -34,13 +34,11 @@ const userSchema = new mongoose.Schema({
     },
     age: {
       type: Number,
-      required: [true, 'Age is required'],
       min: [13, 'Age must be at least 13 years'],
       max: [120, 'Age cannot exceed 120 years']
     },
     gender: {
       type: String,
-      required: [true, 'Gender is required'],
       enum: {
         values: ['male', 'female'],
         message: 'Gender must be either male or female'
@@ -48,23 +46,21 @@ const userSchema = new mongoose.Schema({
     },
     height: {
       type: Number,
-      required: [true, 'Height is required'],
       min: [100, 'Height must be at least 100 cm'],
       max: [250, 'Height cannot exceed 250 cm']
     },
     currentWeight: {
       type: Number,
-      required: [true, 'Current weight is required'],
       min: [30, 'Weight must be at least 30 kg'],
       max: [300, 'Weight cannot exceed 300 kg']
     },
     targetWeight: {
       type: Number,
-      required: [true, 'Target weight is required'],
       min: [30, 'Target weight must be at least 30 kg'],
       max: [300, 'Target weight cannot exceed 300 kg'],
       validate: {
         validator: function(targetWeight) {
+          if (!this.profile || !this.profile.currentWeight) return true;
           return targetWeight > this.profile.currentWeight;
         },
         message: 'Target weight must be greater than current weight'
@@ -72,7 +68,6 @@ const userSchema = new mongoose.Schema({
     },
     activityLevel: {
       type: String,
-      required: [true, 'Activity level is required'],
       enum: {
         values: ['sedentary', 'light', 'moderate', 'very', 'extreme'],
         message: 'Activity level must be one of: sedentary, light, moderate, very, extreme'
@@ -80,7 +75,6 @@ const userSchema = new mongoose.Schema({
     },
     fitnessLevel: {
       type: String,
-      required: [true, 'Fitness level is required'],
       enum: {
         values: ['beginner', 'intermediate', 'advanced'],
         message: 'Fitness level must be one of: beginner, intermediate, advanced'
@@ -101,7 +95,6 @@ const userSchema = new mongoose.Schema({
   goals: {
     weeklyWeightGain: {
       type: Number,
-      required: [true, 'Weekly weight gain goal is required'],
       min: [0.1, 'Weekly weight gain must be at least 0.1 kg'],
       max: [2.0, 'Weekly weight gain cannot exceed 2.0 kg for safety']
     },
@@ -116,7 +109,6 @@ const userSchema = new mongoose.Schema({
     },
     goalIntensity: {
       type: String,
-      required: [true, 'Goal intensity is required'],
       enum: {
         values: ['conservative', 'moderate', 'aggressive'],
         message: 'Goal intensity must be one of: conservative, moderate, aggressive'

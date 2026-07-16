@@ -8,30 +8,22 @@ import logger from '../utils/logger.js';
 class Database {
   constructor() {
     this.connection = null;
+    this.mongoServer = null;
   }
 
   /**
-   * Connect to MongoDB Atlas
+   * Connect to MongoDB Atlas or fallback to MongoMemoryServer
    */
   async connect() {
-    try {
-      const options = {
-        maxPoolSize: 10,
-        serverSelectionTimeoutMS: 2000, // Reduced timeout
-        socketTimeoutMS: 5000, // Reduced timeout
-        bufferMaxEntries: 0,
-        bufferCommands: false,
-      };
+    const options = {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 2000, // Reduced timeout
+      socketTimeoutMS: 5000, // Reduced timeout
+      bufferCommands: false,
+    };
 
-      this.connection = await mongoose.connect(config.database.uri, options);
-      
-      logger.info('MongoDB connected successfully', {
-        host: this.connection.connection.host,
-        port: this.connection.connection.port,
-        database: this.connection.connection.name
-      });
-
-      // Handle connection events
+    // Helper to register connection event listeners
+    const registerConnectionEvents = () => {
       mongoose.connection.on('error', (error) => {
         logger.error('MongoDB connection error:', error);
       });
@@ -43,15 +35,45 @@ class Database {
       mongoose.connection.on('reconnected', () => {
         logger.info('MongoDB reconnected');
       });
+    };
 
+    try {
+      this.connection = await mongoose.connect(config.database.uri, options);
+      
+      logger.info('MongoDB connected successfully', {
+        host: this.connection.connection.host,
+        port: this.connection.connection.port,
+        database: this.connection.connection.name
+      });
+
+      registerConnectionEvents();
       return this.connection;
     } catch (error) {
-      logger.error('MongoDB connection failed:', error);
+      logger.error('MongoDB connection failed to ' + config.database.uri + ':', error.message);
       
-      // In development, allow server to start without database
-      if (config.server.env === 'development') {
-        logger.warn('Starting server without database connection in development mode');
-        return null;
+      // In development or test, allow server to fall back to an in-memory database
+      if (config.server.env === 'development' || config.server.env === 'test') {
+        try {
+          logger.warn('Starting local MongoMemoryServer as fallback...');
+          const { MongoMemoryServer } = await import('mongodb-memory-server');
+          this.mongoServer = await MongoMemoryServer.create();
+          const memoryUri = this.mongoServer.getUri();
+          
+          this.connection = await mongoose.connect(memoryUri, options);
+          
+          logger.info('MongoDB (In-Memory) connected successfully', {
+            host: this.connection.connection.host,
+            port: this.connection.connection.port,
+            database: this.connection.connection.name,
+            uri: memoryUri
+          });
+
+          registerConnectionEvents();
+          return this.connection;
+        } catch (memError) {
+          logger.error('MongoDB (In-Memory) connection fallback failed:', memError);
+          return null;
+        }
       }
       
       throw error;
@@ -66,6 +88,10 @@ class Database {
       if (this.connection) {
         await mongoose.disconnect();
         logger.info('MongoDB disconnected successfully');
+      }
+      if (this.mongoServer) {
+        await this.mongoServer.stop();
+        logger.info('MongoDB (In-Memory) server stopped');
       }
     } catch (error) {
       logger.error('Error disconnecting from MongoDB:', error);
