@@ -137,9 +137,8 @@ export const Register: React.FC = () => {
     } catch (error) {
       // Handle API errors
       if (error instanceof ApiError) {
-        if (error.statusCode === 0) {
-          setApiError('Unable to connect. Please check your internet connection.');
-        } else if (error.errors) {
+        setApiError(error.message || 'Registration failed. Please try again.');
+        if (error.errors) {
           // Handle field-level validation errors from backend
           const fieldErrors: Partial<Record<keyof RegisterFormData, string>> = {};
           Object.entries(error.errors).forEach(([field, messages]) => {
@@ -148,9 +147,6 @@ export const Register: React.FC = () => {
             }
           });
           setErrors(fieldErrors);
-          setApiError(error.message);
-        } else {
-          setApiError(error.message || 'Registration failed. Please try again.');
         }
       } else {
         setApiError('An unexpected error occurred. Please try again.');
