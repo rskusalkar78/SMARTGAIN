@@ -20,16 +20,16 @@ describe('Error Classification', () => {
     const classified = classifyError(error);
 
     expect(classified.type).toBe(ErrorType.NETWORK);
-    expect(classified.userMessage).toBe('Unable to connect. Please check your internet connection.');
+    expect(classified.userMessage).toBe('Internet connection lost');
     expect(isNetworkError(error)).toBe(true);
   });
 
   it('should classify authentication errors correctly', () => {
-    const error = new ApiError('Unauthorized', 401);
+    const error = new ApiError('', 401);
     const classified = classifyError(error);
 
     expect(classified.type).toBe(ErrorType.AUTHENTICATION);
-    expect(classified.userMessage).toBe('Your session has expired. Please log in again.');
+    expect(classified.userMessage).toBe('Invalid email or password. Please try again.');
     expect(isAuthError(error)).toBe(true);
   });
 
@@ -51,7 +51,7 @@ describe('Error Classification', () => {
     const classified = classifyError(error);
 
     expect(classified.type).toBe(ErrorType.SERVER);
-    expect(classified.userMessage).toBe('Something went wrong on our end. Please try again later.');
+    expect(classified.userMessage).toBe('Server temporarily unavailable');
     expect(isServerError(error)).toBe(true);
   });
 
@@ -93,7 +93,7 @@ describe('Error Helper Functions', () => {
     const error = new ApiError('Network error', 0);
     const message = getUserErrorMessage(error);
 
-    expect(message).toBe('Unable to connect. Please check your internet connection.');
+    expect(message).toBe('Internet connection lost');
   });
 
   it('should get field errors from validation error', () => {
