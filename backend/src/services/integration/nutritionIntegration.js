@@ -21,13 +21,17 @@ export async function generateUserMealPlan(userId, options = {}) {
 
     // Generate meal plan with user preferences
     const mealPlan = generateMealPlan(
-      targetCalories,
-      macroTargets,
       {
-        dietaryPreferences: dietaryPreferences || [],
-        mealsPerDay: options.mealsPerDay || 4,
-        ...options
-      }
+        macros: {
+          protein: { grams: macroTargets.protein },
+          carbs: { grams: macroTargets.carbs },
+          fats: { grams: macroTargets.fat }
+        },
+        totalCalories: targetCalories
+      },
+      dietaryPreferences || [],
+      options.mealsPerDay || 4,
+      options.excludeFoods || []
     );
 
     logger.info('Meal plan generated', {

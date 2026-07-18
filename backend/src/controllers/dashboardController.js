@@ -1,6 +1,6 @@
 import User from '../models/User.js';
 import progressTracker from '../services/progress/progressTracker.js';
-import { performAdaptiveAnalysis } from '../services/integration/adaptiveIntegration.js';
+import { performAdaptiveAnalysis, needsAdaptiveAnalysis } from '../services/integration/adaptiveIntegration.js';
 
 class DashboardController {
   /**
@@ -11,7 +11,17 @@ class DashboardController {
     try {
       const userId = req.userId;
       
-      // Fetch user data
+      // Perform adaptive analysis if a weekly review is due
+      try {
+        if (await needsAdaptiveAnalysis(userId)) {
+          await performAdaptiveAnalysis(userId);
+        }
+      } catch (adaptiveError) {
+        // Log error but do not block loading the dashboard
+        console.error('Failed to execute adaptive analysis:', adaptiveError);
+      }
+      
+      // Fetch user data (fresh copy after potential adaptive updates)
       const user = await User.findById(userId);
       if (!user) {
         return res.status(404).json({

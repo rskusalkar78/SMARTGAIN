@@ -1,4 +1,7 @@
 import BodyStats from '../models/BodyStats.js';
+import User from '../models/User.js';
+import { recalculateUserMetrics } from '../services/integration/calculationIntegration.js';
+import { performAdaptiveAnalysis } from '../services/integration/adaptiveIntegration.js';
 import logger from '../utils/logger.js';
 
 class StatsController {
@@ -33,8 +36,23 @@ class StatsController {
       });
       
       await bodyStats.save();
+
+      // Automatically update the user profile's current weight and recalculate metrics
+      const user = await User.findById(userId);
+      if (user) {
+        user.profile.currentWeight = weight;
+        await recalculateUserMetrics(user);
+        await user.save();
+      }
+
+      // Run adaptive analysis to evaluate progress trends immediately
+      try {
+        await performAdaptiveAnalysis(userId);
+      } catch (adaptiveError) {
+        console.error('Failed to execute adaptive analysis in stats logging:', adaptiveError);
+      }
       
-      logger.info('Body stats logged', {
+      logger.info('Body stats logged and processed', {
         userId,
         weight,
         date: bodyStats.date

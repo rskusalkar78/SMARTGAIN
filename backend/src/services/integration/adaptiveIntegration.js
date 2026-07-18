@@ -1,4 +1,4 @@
-import { analyzeProgressAndAdapt } from '../adaptive/adaptiveIntelligence.js';
+import { analyzeProgressAndAdapt, createAdaptation } from '../adaptive/adaptiveIntelligence.js';
 import progressTracker from '../progress/progressTracker.js';
 import AdaptationLog from '../../models/AdaptationLog.js';
 import User from '../../models/User.js';
@@ -11,36 +11,19 @@ import logger from '../../utils/logger.js';
  */
 export async function performAdaptiveAnalysis(userId) {
   try {
-    // Get progress data
-    const [weightTrend, calorieMetrics, workoutMetrics] = await Promise.all([
-      progressTracker.calculateWeightTrend(userId, 'weekly'),
-      progressTracker.calculateCalorieMetrics(userId),
-      progressTracker.getWorkoutMetrics(userId)
-    ]);
+    // Run progress analysis and get recommendations
+    const adaptationResult = await analyzeProgressAndAdapt(userId);
 
-    // Analyze and get recommendations
-    const adaptationResult = await analyzeProgressAndAdapt(userId, {
-      weightTrend,
-      calorieMetrics,
-      workoutMetrics
-    });
+    // Create adaptation log if analysis warrants adjustments
+    const adaptation = await createAdaptation(userId, adaptationResult);
 
-    // If adaptations are recommended, log them
-    if (adaptationResult.adaptations && adaptationResult.adaptations.length > 0) {
-      for (const adaptation of adaptationResult.adaptations) {
-        await AdaptationLog.create({
-          userId,
-          date: new Date(),
-          trigger: adaptation.trigger,
-          changes: adaptation.changes,
-          reasoning: adaptation.reasoning,
-          effectiveDate: new Date()
-        });
-      }
-
-      logger.info('Adaptive adjustments applied', {
+    // Apply adaptation immediately to update user calculations
+    if (adaptation) {
+      await adaptation.applyToUser();
+      logger.info('Adaptive adjustments applied immediately', {
         userId,
-        adaptationCount: adaptationResult.adaptations.length
+        trigger: adaptation.trigger,
+        calorieAdjustment: adaptation.changes.calorieAdjustment
       });
     }
 
