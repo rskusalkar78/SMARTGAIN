@@ -253,7 +253,7 @@ describe('Property 11: Rate Limiting Enforcement', () => {
               requestBuilder.set('Content-Type', requestConfig.contentType);
             }
             
-            if (requestConfig.customHeaders) {
+            if (requestConfig.customHeaders !== null && requestConfig.customHeaders !== undefined) {
               Object.entries(requestConfig.customHeaders).forEach(([key, value]) => {
                 requestBuilder.set(key, value);
               });

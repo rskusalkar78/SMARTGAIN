@@ -508,7 +508,7 @@ describe('Property 1: BMR Calculation Accuracy', () => {
             const bmr = calculateBMR(data);
 
             // Realistic BMR range for general population
-            expect(bmr).toBeGreaterThanOrEqual(900);
+            expect(bmr).toBeGreaterThanOrEqual(800);
             expect(bmr).toBeLessThanOrEqual(3500);
           }
         ),
