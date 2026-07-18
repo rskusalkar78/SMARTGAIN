@@ -132,9 +132,10 @@ export const Register: React.FC = () => {
       const { name, email, password } = formData;
       await register({ name, email, password });
       
-      // Redirect to calculator/onboarding on success
-      navigate('/calculator', { replace: true });
+      // Redirect to dashboard on success
+      navigate('/app/dashboard', { replace: true });
     } catch (error) {
+      console.error('[Register Error]', error);
       // Handle API errors
       if (error instanceof ApiError) {
         setApiError(error.message || 'Registration failed. Please try again.');

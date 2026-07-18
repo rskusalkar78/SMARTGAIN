@@ -76,6 +76,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Store JWT token in memory
       setAccessToken(response.accessToken);
       
+      // Clear guest mode from localStorage since we are now logging in
+      localStorage.removeItem('smartgain_guest_mode');
+      
       // Store user data in state
       setUser(response.user);
 
@@ -104,6 +107,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       // Store JWT token in memory
       setAccessToken(response.accessToken);
+      
+      // Clear guest mode from localStorage since we are now registering
+      localStorage.removeItem('smartgain_guest_mode');
       
       // Store user data in state
       setUser(response.user);
@@ -140,7 +146,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.error('Logout API call failed:', error);
       }
     } finally {
-      // Always clear local auth state
+      // Always clear local auth state and guest mode
+      localStorage.removeItem('smartgain_guest_mode');
       setUser(null);
       setAccessToken(null);
       setSubscription(null);

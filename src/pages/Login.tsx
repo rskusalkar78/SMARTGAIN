@@ -121,6 +121,7 @@ export const Login: React.FC = () => {
       // Redirect to intended destination on success
       navigate(from, { replace: true });
     } catch (error) {
+      console.error('[Login Error]', error);
       // Handle API errors
       if (error instanceof ApiError) {
         setApiError(error.message || 'Login failed. Please try again.');

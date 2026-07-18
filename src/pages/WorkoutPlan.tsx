@@ -130,7 +130,7 @@ export function WorkoutPlan() {
                 </Button>
                 <Button 
                   variant="outline" 
-                  onClick={() => window.location.href = '/calculator'}
+                  onClick={() => window.location.href = '/'}
                   className="text-sm"
                 >
                   Update Goals First

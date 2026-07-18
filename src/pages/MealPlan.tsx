@@ -88,7 +88,7 @@ export function MealPlan() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex justify-center pb-6">
-                <Button onClick={() => window.location.href = '/calculator'}>
+                <Button onClick={() => window.location.href = '/'}>
                   Generate AI Meal Plan
                 </Button>
               </CardContent>
