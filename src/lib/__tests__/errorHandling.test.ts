@@ -15,13 +15,44 @@ import {
 import { ApiError } from '@/api/types';
 
 describe('Error Classification', () => {
-  it('should classify network errors correctly', () => {
+  it('should classify network errors correctly when offline', () => {
+    const originalOnLine = window.navigator.onLine;
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: false,
+      configurable: true,
+    });
+
     const error = new ApiError('Network error', 0);
     const classified = classifyError(error);
 
     expect(classified.type).toBe(ErrorType.NETWORK);
     expect(classified.userMessage).toBe('Internet connection lost');
     expect(isNetworkError(error)).toBe(true);
+
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: originalOnLine,
+      configurable: true,
+    });
+  });
+
+  it('should classify network errors correctly when online', () => {
+    const originalOnLine = window.navigator.onLine;
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: true,
+      configurable: true,
+    });
+
+    const error = new ApiError('Network error', 0);
+    const classified = classifyError(error);
+
+    expect(classified.type).toBe(ErrorType.NETWORK);
+    expect(classified.userMessage).toBe('Failed to connect to authentication server');
+    expect(isNetworkError(error)).toBe(true);
+
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: originalOnLine,
+      configurable: true,
+    });
   });
 
   it('should classify authentication errors correctly', () => {
@@ -89,11 +120,40 @@ describe('Error Classification', () => {
 });
 
 describe('Error Helper Functions', () => {
-  it('should get user error message', () => {
+  it('should get user error message when offline', () => {
+    const originalOnLine = window.navigator.onLine;
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: false,
+      configurable: true,
+    });
+
     const error = new ApiError('Network error', 0);
     const message = getUserErrorMessage(error);
 
     expect(message).toBe('Internet connection lost');
+
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: originalOnLine,
+      configurable: true,
+    });
+  });
+
+  it('should get user error message when online', () => {
+    const originalOnLine = window.navigator.onLine;
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: true,
+      configurable: true,
+    });
+
+    const error = new ApiError('Network error', 0);
+    const message = getUserErrorMessage(error);
+
+    expect(message).toBe('Failed to connect to authentication server');
+
+    Object.defineProperty(window.navigator, 'onLine', {
+      value: originalOnLine,
+      configurable: true,
+    });
   });
 
   it('should get field errors from validation error', () => {
