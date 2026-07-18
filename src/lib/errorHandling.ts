@@ -73,10 +73,11 @@ function classifyApiError(error: ApiError): ClassifiedError {
 
   // Network errors (no status code)
   if (statusCode === 0) {
+    const isOffline = typeof window !== 'undefined' && !window.navigator.onLine;
     return {
       type: ErrorType.NETWORK,
       message: error.message,
-      userMessage: 'Internet connection lost',
+      userMessage: isOffline ? 'Internet connection lost' : 'Failed to connect to authentication server',
       statusCode,
       originalError: error,
     };
@@ -187,10 +188,13 @@ function classifyApiError(error: ApiError): ClassifiedError {
 function classifyAxiosError(error: AxiosError): ClassifiedError {
   // Network errors (no response)
   if (!error.response) {
+    const isOffline = typeof window !== 'undefined' && !window.navigator.onLine;
     return {
       type: ErrorType.NETWORK,
       message: error.message,
-      userMessage: 'Unable to connect. Please check your internet connection.',
+      userMessage: isOffline
+        ? 'Internet connection lost'
+        : 'Failed to connect to authentication server',
       originalError: error,
     };
   }
@@ -286,10 +290,13 @@ export function isServerError(error: unknown): boolean {
  * @param context - Additional context about where the error occurred
  */
 export function logError(error: unknown, context?: string): void {
+  // Unconditionally log the complete error object to console for debugging
+  console.error('[Logged Error]', error);
+
   if (import.meta.env.DEV) {
     const classified = classifyError(error);
     
-    console.error('[Error]', {
+    console.error('[Error Details]', {
       context,
       type: classified.type,
       message: classified.message,

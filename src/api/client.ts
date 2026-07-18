@@ -109,15 +109,8 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (error: AxiosError<ApiErrorResponse>) => {
-    // Log errors in development mode
-    if (import.meta.env.DEV) {
-      console.error('[API Error]', {
-        url: error.config?.url,
-        method: error.config?.method,
-        status: error.response?.status,
-        message: error.response?.data?.message || error.message,
-      });
-    }
+    // Log the complete error object for debugging
+    console.error('[API Error Details]', error);
 
     // Handle 401 Unauthorized - Token expired or invalid
     if (error.response?.status === 401) {
@@ -138,9 +131,13 @@ apiClient.interceptors.response.use(
 
     // Handle network errors
     if (!error.response) {
+      const isOffline = typeof window !== 'undefined' && !window.navigator.onLine;
+      const message = isOffline
+        ? 'Internet connection lost'
+        : 'Failed to connect to authentication server';
       return Promise.reject(
         new ApiError(
-          'Internet connection lost',
+          message,
           0
         )
       );
