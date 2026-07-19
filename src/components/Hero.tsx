@@ -9,10 +9,13 @@ import {
   Target,
   TrendingUp,
   Activity,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 
 interface HeroProps {
   onGetStarted: () => void;
@@ -55,6 +58,7 @@ const previewStats = [
 ];
 
 export function Hero({ onGetStarted }: HeroProps) {
+  const { isPro } = useAuth();
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
   useEffect(() => {
