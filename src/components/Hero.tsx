@@ -90,6 +90,14 @@ export function Hero({ onGetStarted }: HeroProps) {
             <span className="text-lg font-bold font-display tracking-tight text-foreground">SmartGain</span>
           </div>
           <div className="flex items-center gap-3">
+            {!isPro && (
+              <Link to="/pricing">
+                <Button variant="ghost" size="sm" className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  Upgrade
+                </Button>
+              </Link>
+            )}
             <ThemeToggle />
             <Button variant="hero" size="sm" onClick={onGetStarted} className="hidden sm:inline-flex">
               Get Started
