@@ -118,7 +118,8 @@ export const workoutApi = {
         workouts: mappedWorkouts,
       } as unknown as WorkoutPlan;
     }
-    return client.get<WorkoutPlan>('/workout/plan');
+    const response: any = await client.get<WorkoutPlan>('/workout/plan');
+    return response?.data || response;
   },
 
   /**
@@ -128,6 +129,7 @@ export const workoutApi = {
   generateWorkoutPlan: async (): Promise<WorkoutPlan> => {
     const isGuestMode = localStorage.getItem('smartgain_guest_mode') === 'true';
     if (isGuestMode) throw new Error('Guest users must calculate a new plan from the home dashboard to generate workouts.');
-    return client.post<WorkoutPlan>('/workout/plan/generate');
+    const response: any = await client.post<WorkoutPlan>('/workout/plan/generate');
+    return response?.data || response;
   },
 };

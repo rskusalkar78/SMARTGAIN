@@ -375,3 +375,71 @@ export interface RazorpayOptions {
     ondismiss?: () => void;
   };
 }
+
+// ============================================================================
+// Weight Loss Specific Types
+// ============================================================================
+
+export interface WeightLossOnboardingData {
+  name: string;
+  age: number;
+  gender: 'male' | 'female' | 'other';
+  height: number; // cm
+  currentWeight: number; // kg
+  targetWeight: number; // kg
+  targetDate: string;
+  activityLevel: ActivityLevel;
+  lifestyle: 'sedentary' | 'desk_job' | 'active_job' | 'athlete';
+  dietaryPreference: 'vegetarian' | 'non-vegetarian' | 'vegan' | 'keto' | 'paleo';
+  medicalConditions?: string;
+  foodAllergies?: string;
+}
+
+export interface WeightLossCalculatorsData {
+  age: number;
+  gender: 'male' | 'female';
+  height: number;
+  weight: number;
+  targetWeight: number;
+  waist?: number; // cm
+  neck?: number; // cm
+  hip?: number; // cm
+  activityLevel: ActivityLevel;
+}
+
+export interface WeightLossCalculatorsResult {
+  bmi: number;
+  bmiCategory: string;
+  bmr: number;
+  tdee: number;
+  dailyDeficit: number;
+  targetCalories: number;
+  estimatedWeeksToGoal: number;
+  recommendedWaterMl: number;
+  proteinGrams: number;
+  bodyFatPercent?: number;
+  idealWeightKg: number;
+}
+
+export interface WeightLossTrackerLogs {
+  waterMl: number;
+  waterGoalMl: number;
+  caloriesConsumed: number;
+  caloriesBurned: number;
+  targetDeficit: number;
+  stepsCount: number;
+  stepsGoal: number;
+  sleepHours: number;
+  sleepQuality: 'poor' | 'fair' | 'good' | 'excellent';
+  mood: 'great' | 'good' | 'neutral' | 'tired' | 'stressed';
+}
+
+export interface WeightLossAchievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  unlockedAt?: string;
+}
+
