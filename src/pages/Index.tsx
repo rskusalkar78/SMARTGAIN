@@ -24,6 +24,7 @@ type View = 'hero' | 'calculator' | 'results';
 
 export function Index() {
   const [currentView, setCurrentView] = useState<View>('hero');
+  const [selectedGoal, setSelectedGoal] = useState<'gain' | 'loss'>('gain');
   const [userData, setUserData] = useState<UserData | null>(null);
   const [results, setResults] = useState<CalculationResult | null>(null);
   const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlan | null>(null);
@@ -37,7 +38,8 @@ export function Index() {
   // Navigation hook
   const navigate = useNavigate();
 
-  const handleGetStarted = () => {
+  const handleGetStarted = (goal: 'gain' | 'loss' = 'gain') => {
+    setSelectedGoal(goal);
     setCurrentView('calculator');
   };
 
@@ -55,10 +57,21 @@ export function Index() {
     setUserData(data);
     
     try {
-      // Try backend API first
+      // If Weight Loss, use local calculation engine for precision deficit & macros
+      if (data.goal === 'loss') {
+        const calculatedResults = calculateDailyPlan(data);
+        const plan = generateWorkoutPlan(data.workoutPreference, data.fitnessLevel);
+        if (isAuthenticated) {
+          navigate('/app/weight-loss/dashboard');
+          return;
+        }
+        applyPlanAndShowResults(data, calculatedResults, plan);
+        return;
+      }
+
+      // Try backend API first for weight gain
       const apiResults = await calculatorMutation.mutateAsync(data);
       
-      // Convert API results to local CalculationResult format for Results component
       const calculatedResults: CalculationResult = {
         bmr: 0,
         tdee: 0,
@@ -78,7 +91,6 @@ export function Index() {
       
       const plan = generateWorkoutPlan(data.workoutPreference, data.fitnessLevel);
       
-      // If user is authenticated, save results to profile then redirect or show results
       if (isAuthenticated) {
         try {
           await userApi.updateProfile({
@@ -101,7 +113,6 @@ export function Index() {
       
       applyPlanAndShowResults(data, calculatedResults, plan);
     } catch (error) {
-      // API failed (e.g. backend not running): fall back to local calculation so user still sees a plan
       console.warn('API calculation failed, using local calculation:', error);
       calculatorMutation.reset();
       const calculatedResults = calculateDailyPlan(data);
@@ -114,36 +125,12 @@ export function Index() {
     if (userData) {
       const updatedUserData = { ...userData, ...newData };
       setUserData(updatedUserData);
-      
-      try {
-        const apiResults = await calculatorMutation.mutateAsync(updatedUserData);
-        
-        const calculatedResults: CalculationResult = {
-          bmr: 0,
-          tdee: 0,
-          dailyCalories: apiResults.dailyCalories,
-          weeklyCalories: apiResults.dailyCalories * 7,
-          calorieSurplus: 0,
-          protein: apiResults.protein,
-          carbs: apiResults.carbs,
-          fats: apiResults.fats,
-          proteinCalories: apiResults.protein * 4,
-          carbCalories: apiResults.carbs * 4,
-          fatCalories: apiResults.fats * 9,
-          weeklyGain: updatedUserData.targetWeightGain / updatedUserData.timeframe,
-          isHealthyRate: (updatedUserData.targetWeightGain / updatedUserData.timeframe) <= 0.5,
-          warning: undefined,
-        };
-        
-        const plan = generateWorkoutPlan(updatedUserData.workoutPreference, updatedUserData.fitnessLevel);
-        setResults(calculatedResults);
-        setWorkoutPlan(plan);
-      } catch (error) {
-        console.error('Recalculation failed:', error);
-      }
+      const calculatedResults = calculateDailyPlan(updatedUserData);
+      const plan = generateWorkoutPlan(updatedUserData.workoutPreference, updatedUserData.fitnessLevel);
+      setResults(calculatedResults);
+      setWorkoutPlan(plan);
     }
   };
-
 
   const handleReset = () => {
     setCurrentView('hero');
@@ -170,6 +157,7 @@ export function Index() {
       )}
       {currentView === 'calculator' && (
         <Calculator 
+          initialGoal={selectedGoal}
           onCalculate={handleCalculate} 
           onBack={handleBackToHero}
           isLoading={calculatorMutation.isPending}
