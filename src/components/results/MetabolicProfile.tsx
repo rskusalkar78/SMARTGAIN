@@ -91,8 +91,10 @@ export function MetabolicProfile({ results }: MetabolicProfileProps) {
         
         <div className="space-y-4">
           <div className="flex justify-between items-center p-3 rounded-lg bg-muted/50">
-            <span className="text-muted-foreground">Required Daily Surplus</span>
-            <span className="font-semibold text-primary">+{results.calorieSurplus} kcal</span>
+            <span className="text-muted-foreground">{results.calorieSurplus < 0 ? 'Required Daily Deficit' : 'Required Daily Surplus'}</span>
+            <span className={`font-semibold ${results.calorieSurplus < 0 ? 'text-teal-400' : 'text-primary'}`}>
+              {results.calorieSurplus > 0 ? `+${results.calorieSurplus}` : results.calorieSurplus} kcal
+            </span>
           </div>
           <div className="flex justify-between items-center p-3 rounded-lg bg-muted/50">
             <span className="text-muted-foreground">Weekly Calorie Target</span>
@@ -106,8 +108,10 @@ export function MetabolicProfile({ results }: MetabolicProfileProps) {
         <div className="flex items-start gap-2">
           <Info className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
           <p className="text-sm text-muted-foreground">
-            Your body needs approximately <span className="font-semibold text-foreground">{results.tdee.toLocaleString()} kcal/day</span> before weight gain. 
-            We're adding <span className="font-semibold text-primary">+{results.calorieSurplus} kcal</span> daily surplus to fuel muscle growth.
+            Your body needs approximately <span className="font-semibold text-foreground">{results.tdee.toLocaleString()} kcal/day</span> for maintenance. 
+            {results.calorieSurplus < 0 
+              ? <> Applying a <span className="font-semibold text-teal-400">{results.calorieSurplus} kcal</span> daily deficit to oxidize body fat safely.</>
+              : <> We're adding <span className="font-semibold text-primary">+{results.calorieSurplus} kcal</span> daily surplus to fuel muscle growth.</>}
           </p>
         </div>
       </div>
