@@ -1,7 +1,8 @@
 export interface UserData {
+  goal?: 'gain' | 'loss';
   height: number; // cm
   currentWeight: number; // kg
-  targetWeightGain: number; // kg
+  targetWeightGain: number; // kg to gain (or lose if goal === 'loss')
   timeframe: number; // weeks
   age: number;
   gender: 'male' | 'female';
@@ -54,41 +55,52 @@ export function calculateTDEE(bmr: number, activityLevel: keyof typeof activityM
 export function calculateDailyPlan(userData: UserData): CalculationResult {
   const bmr = calculateBMR(userData.currentWeight, userData.height, userData.age, userData.gender);
   const tdee = calculateTDEE(bmr, userData.activityLevel);
+  const isLoss = userData.goal === 'loss';
   
-  // Calculate required surplus
-  // 1 kg of weight gain requires approximately 7700 calories surplus
+  // 1 kg of body mass requires approximately 7700 calories deficit or surplus
   const totalCaloriesNeeded = userData.targetWeightGain * 7700;
   const totalDays = userData.timeframe * 7;
-  const dailySurplus = totalCaloriesNeeded / totalDays;
+  const dailyAdjustment = totalCaloriesNeeded / totalDays;
   
-  // Calculate weekly gain rate
-  const weeklyGain = userData.targetWeightGain / userData.timeframe;
+  // Weekly rate
+  const weeklyRate = userData.targetWeightGain / userData.timeframe;
+  const weeklyGain = isLoss ? -weeklyRate : weeklyRate;
   
-  // Check if the rate is healthy (0.25-0.5 kg/week is considered healthy)
-  const isHealthyRate = weeklyGain <= 0.5 && weeklyGain >= 0.1;
+  // Check if rate is healthy
+  const isHealthyRate = isLoss 
+    ? weeklyRate <= 1.0 && weeklyRate >= 0.25 
+    : weeklyRate <= 0.5 && weeklyRate >= 0.1;
   
   let warning: string | undefined;
-  if (weeklyGain > 0.5) {
-    warning = `Gaining ${weeklyGain.toFixed(2)} kg/week is aggressive. Consider extending your timeframe for healthier results.`;
-  } else if (weeklyGain > 0.75) {
-    warning = `This rate of gain may lead to excess fat. We recommend 0.25-0.5 kg per week.`;
+  if (isLoss) {
+    if (weeklyRate > 1.0) {
+      warning = `Losing ${weeklyRate.toFixed(2)} kg/week is aggressive. Extend timeframe to preserve lean muscle mass.`;
+    }
+  } else {
+    if (weeklyRate > 0.5) {
+      warning = `Gaining ${weeklyRate.toFixed(2)} kg/week is aggressive. Consider extending your timeframe for healthier results.`;
+    }
   }
   
-  const dailyCalories = Math.round(tdee + dailySurplus);
+  const dailyCalories = isLoss 
+    ? Math.max(1200, Math.round(tdee - dailyAdjustment))
+    : Math.round(tdee + dailyAdjustment);
   
-  // Calculate macros based on target weight for protein calculation
-  const targetWeight = userData.currentWeight + userData.targetWeightGain;
+  const targetWeight = isLoss
+    ? userData.currentWeight - userData.targetWeightGain
+    : userData.currentWeight + userData.targetWeightGain;
   
-  // Protein: 1.6-2.2g per kg of target body weight (using 1.8 for moderate gain)
-  const protein = Math.round(targetWeight * 1.8);
+  // Protein: 1.8g/kg for gain, 2.0g/kg for loss (fat-burn preservation)
+  const proteinMultiplier = isLoss ? 2.0 : 1.8;
+  const protein = Math.round(targetWeight * proteinMultiplier);
   
-  // Fat: 25-30% of total calories (using 27%)
+  // Fat: 25-30% of total calories
   const fatCalories = dailyCalories * 0.27;
   const fats = Math.round(fatCalories / 9);
   
   // Remaining calories from carbs
   const proteinCalories = protein * 4;
-  const carbCalories = dailyCalories - proteinCalories - fatCalories;
+  const carbCalories = Math.max(0, dailyCalories - proteinCalories - fatCalories);
   const carbs = Math.round(carbCalories / 4);
   
   return {
@@ -96,7 +108,7 @@ export function calculateDailyPlan(userData: UserData): CalculationResult {
     tdee: Math.round(tdee),
     dailyCalories,
     weeklyCalories: dailyCalories * 7,
-    calorieSurplus: Math.round(dailySurplus),
+    calorieSurplus: isLoss ? -Math.round(dailyAdjustment) : Math.round(dailyAdjustment),
     protein,
     carbs,
     fats,
