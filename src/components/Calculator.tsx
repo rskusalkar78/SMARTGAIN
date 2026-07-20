@@ -16,14 +16,16 @@ interface CalculatorProps {
   onBack: () => void;
   isLoading?: boolean;
   error?: string | null;
+  initialGoal?: 'gain' | 'loss';
 }
 
 type Step = 1 | 2 | 3;
 
-export function Calculator({ onCalculate, onBack, isLoading = false, error = null }: CalculatorProps) {
+export function Calculator({ onCalculate, onBack, isLoading = false, error = null, initialGoal = 'gain' }: CalculatorProps) {
   const [step, setStep] = useState<Step>(1);
   const [heightInput, setHeightInput] = useState<string>('');
   const [formData, setFormData] = useState<Partial<UserData>>({
+    goal: initialGoal,
     gender: 'male',
     activityLevel: 'moderate',
     workoutPreference: 'gym',
@@ -206,19 +208,48 @@ export function Calculator({ onCalculate, onBack, isLoading = false, error = nul
 
           {step === 2 && (
             <div className="space-y-6">
-              <h3 className="text-xl font-semibold font-display flex items-center gap-2">
-                <Target className="w-5 h-5 text-primary" />
-                Your Goals
+              <h3 className="text-xl font-semibold font-display flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <Target className="w-5 h-5 text-primary" />
+                  Your Fitness Goal
+                </span>
+                <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${formData.goal === 'loss' ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30' : 'bg-orange-500/20 text-orange-400 border border-orange-500/30'}`}>
+                  {formData.goal === 'loss' ? 'Weight Loss' : 'Weight Gain'}
+                </span>
               </h3>
 
-              {/* Target Weight Gain */}
+              {/* Goal Selector Pill */}
+              <div className="flex p-1 bg-muted rounded-xl gap-1">
+                <button
+                  type="button"
+                  onClick={() => updateField('goal', 'gain')}
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                    formData.goal !== 'loss' ? 'bg-primary text-primary-foreground shadow' : 'text-muted-foreground hover:bg-background/50'
+                  }`}
+                >
+                  🔥 Weight Gain
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateField('goal', 'loss')}
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                    formData.goal === 'loss' ? 'bg-teal-500 text-white shadow' : 'text-muted-foreground hover:bg-background/50'
+                  }`}
+                >
+                  ⚡ Weight Loss
+                </button>
+              </div>
+
+              {/* Target Weight Amount */}
               <div className="space-y-2">
-                <Label htmlFor="targetGain">Target Weight Gain</Label>
+                <Label htmlFor="targetGain">
+                  {formData.goal === 'loss' ? 'Target Weight Loss' : 'Target Weight Gain'}
+                </Label>
                 <Input
                   id="targetGain"
                   type="number"
                   step="0.5"
-                  placeholder="How much do you want to gain?"
+                  placeholder={formData.goal === 'loss' ? 'How much weight do you want to lose?' : 'How much weight do you want to gain?'}
                   icon={<Target className="w-4 h-4" />}
                   suffix="kg"
                   value={formData.targetWeightGain || ''}
