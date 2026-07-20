@@ -147,6 +147,18 @@ const userSchema = new mongoose.Schema({
       default: null
     }
   },
+  weightLossProfile: {
+    targetWeight: { type: Number, default: null },
+    weeklyWeightLoss: { type: Number, default: 0.5 },
+    dailyDeficitTarget: { type: Number, default: 500 },
+    waterTargetMl: { type: Number, default: 3000 },
+    lifestyle: { type: String, default: 'desk_job' },
+    dietaryPreference: { type: String, default: 'non-vegetarian' },
+    allergies: { type: String, default: '' },
+    medicalConditions: { type: String, default: '' },
+    achievements: [{ type: String }],
+    lastLogged: { type: Date, default: Date.now }
+  },
 
   // ============================================================================
   // Subscription & Payment Fields

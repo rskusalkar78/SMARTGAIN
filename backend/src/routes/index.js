@@ -7,6 +7,7 @@ import progressRoutes from './progress.js';
 import plansRoutes from './plans.js';
 import statsRoutes from './stats.js';
 import subscriptionRoutes from './subscription.js';
+import weightLossRoutes from './weightLoss.js';
 
 const router = express.Router();
 
@@ -29,6 +30,7 @@ router.use('/progress', progressRoutes);
 router.use('/plans', plansRoutes);
 router.use('/stats', statsRoutes);
 router.use('/subscription', subscriptionRoutes);
+router.use('/weight-loss', weightLossRoutes);
 
 // 404 handler for API routes
 router.use('*', (req, res) => {
