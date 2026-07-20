@@ -18,16 +18,34 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 
 interface HeroProps {
-  onGetStarted: () => void;
+  onGetStarted: (goal: 'gain' | 'loss') => void;
 }
 
-const cyclingTexts = [
+const gainTexts = [
   "2026's Most Advanced Calorie Intelligence",
   'AI-Powered Workout Planning',
   'Evidence-Based Weight Gain Science',
 ];
 
-const sciencePrinciples = [
+const lossTexts = [
+  'Safe Calorie Deficit Engine',
+  'Fat-Burn HIIT & Muscle Preservation',
+  'Evidence-Based Weight Loss Science',
+];
+
+const gainPreviewStats = [
+  { label: 'Daily Calories', value: '2,840', unit: 'kcal', color: 'text-primary' },
+  { label: 'Protein Target', value: '142', unit: 'g', color: 'text-accent' },
+  { label: 'Weekly Gain', value: '0.4', unit: 'kg', color: 'text-warning' },
+];
+
+const lossPreviewStats = [
+  { label: 'Target Deficit', value: '1,650', unit: 'kcal', color: 'text-teal-400' },
+  { label: 'Protein Target', value: '152', unit: 'g', color: 'text-cyan-400' },
+  { label: 'Weekly Loss', value: '-0.5', unit: 'kg', color: 'text-emerald-400' },
+];
+
+const gainSciencePrinciples = [
   {
     title: 'Energy Surplus Rule',
     value: '7700',
@@ -51,22 +69,45 @@ const sciencePrinciples = [
   },
 ];
 
-const previewStats = [
-  { label: 'Daily Calories', value: '2,840', unit: 'kcal', color: 'text-primary' },
-  { label: 'Protein Target', value: '142', unit: 'g', color: 'text-accent' },
-  { label: 'Weekly Gain', value: '0.4', unit: 'kg', color: 'text-warning' },
+const lossSciencePrinciples = [
+  {
+    title: 'Energy Deficit Rule',
+    value: '7700',
+    unit: 'kcal/kg',
+    explanation: 'The energy deficit required to oxidize 1kg of fat',
+    icon: Flame,
+  },
+  {
+    title: 'Muscle Preservation',
+    value: '2.0g',
+    unit: '/kg',
+    explanation: 'High protein to protect muscle mass during deficit',
+    icon: Target,
+  },
+  {
+    title: 'Safe Loss Rate',
+    value: '0.5-1kg',
+    unit: '/week',
+    explanation: 'Optimal sustainable fat loss rate without metabolic slowdown',
+    icon: TrendingUp,
+  },
 ];
 
 export function Hero({ onGetStarted }: HeroProps) {
   const { isPro } = useAuth();
+  const [selectedGoal, setSelectedGoal] = useState<'gain' | 'loss'>('gain');
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
+
+  const cyclingTexts = selectedGoal === 'gain' ? gainTexts : lossTexts;
+  const previewStats = selectedGoal === 'gain' ? gainPreviewStats : lossPreviewStats;
+  const sciencePrinciples = selectedGoal === 'gain' ? gainSciencePrinciples : lossSciencePrinciples;
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTextIndex((prev) => (prev + 1) % cyclingTexts.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [cyclingTexts]);
 
   const handleScrollToScience = () => {
     const scienceSection = document.getElementById('science-principles');
@@ -84,56 +125,78 @@ export function Hero({ onGetStarted }: HeroProps) {
       <header className="relative z-20 border-b border-border/40 bg-background/60 backdrop-blur-xl">
         <div className="container flex items-center justify-between h-16 px-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/15 border border-primary/25">
-              <Dumbbell className="w-4 h-4 text-primary" />
+            <div className={`flex items-center justify-center w-9 h-9 rounded-xl border ${
+              selectedGoal === 'loss' ? 'bg-teal-500/15 border-teal-500/25 text-teal-400' : 'bg-primary/15 border-primary/25 text-primary'
+            }`}>
+              <Dumbbell className="w-4 h-4" />
             </div>
             <span className="text-lg font-bold font-display tracking-tight text-foreground">SmartGain</span>
           </div>
           <div className="flex items-center gap-3">
             {!isPro && (
-              <Link to="/pricing">
+              <Link to={selectedGoal === 'loss' ? "/weight-loss/pricing" : "/pricing"}>
                 <Button variant="ghost" size="sm" className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-                  <Sparkles className="h-4 w-4 text-primary" />
+                  <Sparkles className={`h-4 w-4 ${selectedGoal === 'loss' ? 'text-teal-400' : 'text-primary'}`} />
                   Upgrade
                 </Button>
               </Link>
             )}
             <ThemeToggle />
-            <Button variant="hero" size="sm" onClick={onGetStarted} className="hidden sm:inline-flex">
+            <Button
+              size="sm"
+              onClick={() => onGetStarted(selectedGoal)}
+              className={`hidden sm:inline-flex text-white border-0 ${
+                selectedGoal === 'loss' ? 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:opacity-90' : 'bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-90'
+              }`}
+            >
               Get Started
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
         </div>
       </header>
 
-      <div className="container relative z-10 px-4 pt-12 pb-20 md:pt-16 md:pb-28">
+      <div className="container relative z-10 px-4 pt-10 pb-20 md:pt-14 md:pb-28">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-6xl mx-auto">
           {/* Left: Content */}
           <div className="text-center lg:text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full bg-secondary/80 border border-border/60 backdrop-blur-sm"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
-              </span>
-              <span className="text-xs sm:text-sm font-medium text-secondary-foreground">
-                Latest 2026 nutrition science & research
-              </span>
-            </motion.div>
+
+            {/* FRONT PAGE GOAL SELECTOR SWITCHER */}
+            <div className="inline-flex items-center p-1.5 mb-6 rounded-full bg-muted/80 border border-border/80 shadow-inner">
+              <button
+                onClick={() => setSelectedGoal('gain')}
+                className={`px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
+                  selectedGoal === 'gain'
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Flame className="w-4 h-4" /> Weight Gain Plan
+              </button>
+              <button
+                onClick={() => setSelectedGoal('loss')}
+                className={`px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
+                  selectedGoal === 'loss'
+                    ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-md'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Activity className="w-4 h-4" /> Weight Loss Plan
+              </button>
+            </div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              key={selectedGoal}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
+              transition={{ duration: 0.3 }}
               className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold font-display tracking-tight mb-5 leading-[1.08] text-foreground"
             >
-              Gain Weight{' '}
-              <span className="gradient-text">Intelligently</span>
+              {selectedGoal === 'gain' ? (
+                <>Gain Weight <span className="gradient-text">Intelligently</span></>
+              ) : (
+                <>Shed Weight <span className="bg-gradient-to-r from-teal-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">Intelligently</span></>
+              )}
             </motion.h1>
 
             <motion.div
@@ -144,12 +207,12 @@ export function Hero({ onGetStarted }: HeroProps) {
             >
               <AnimatePresence mode="wait">
                 <motion.p
-                  key={currentTextIndex}
+                  key={`${selectedGoal}-${currentTextIndex}`}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.25 }}
-                  className="text-base sm:text-lg lg:text-xl text-primary font-semibold"
+                  className={`text-base sm:text-lg lg:text-xl font-semibold ${selectedGoal === 'loss' ? 'text-teal-400' : 'text-primary'}`}
                 >
                   {cyclingTexts[currentTextIndex]}
                 </motion.p>
@@ -162,8 +225,9 @@ export function Hero({ onGetStarted }: HeroProps) {
               transition={{ duration: 0.3, delay: 0.2 }}
               className="text-base sm:text-lg lg:text-xl text-muted-foreground mb-3 max-w-xl mx-auto lg:mx-0 leading-relaxed"
             >
-              Calculate your personalized daily calories, macros, and workout plans using
-              advanced nutrition algorithms — not outdated formulas.
+              {selectedGoal === 'gain'
+                ? 'Calculate your personalized daily calories, macros, and workout plans using advanced nutrition algorithms — not outdated formulas.'
+                : 'Calculate your exact BMR, TDEE, safe daily calorie deficit, satiety macros, and fat-burning workouts tailored to your body.'}
             </motion.p>
 
             <motion.p
@@ -172,7 +236,7 @@ export function Hero({ onGetStarted }: HeroProps) {
               transition={{ duration: 0.3, delay: 0.25 }}
               className="text-sm text-muted-foreground/80 mb-8 font-medium"
             >
-              Your body data. Your lifestyle. A smarter gain plan.
+              Your body data. Your lifestyle. A smarter {selectedGoal === 'gain' ? 'gain' : 'fat loss'} plan.
             </motion.p>
 
             <motion.div
@@ -181,8 +245,14 @@ export function Hero({ onGetStarted }: HeroProps) {
               transition={{ duration: 0.3, delay: 0.3 }}
               className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-3 mb-4"
             >
-              <Button variant="hero" size="xl" onClick={onGetStarted} className="group w-full sm:w-auto">
-                Calculate My Smart Gain Plan
+              <Button
+                size="xl"
+                onClick={() => onGetStarted(selectedGoal)}
+                className={`group w-full sm:w-auto text-white border-0 ${
+                  selectedGoal === 'loss' ? 'bg-gradient-to-r from-teal-500 to-cyan-500 shadow-teal-500/25' : 'bg-gradient-to-r from-orange-500 to-amber-500'
+                }`}
+              >
+                Calculate My Smart {selectedGoal === 'gain' ? 'Gain' : 'Weight Loss'} Plan
                 <ArrowRight className="ml-1 group-hover:translate-x-1 transition-transform" />
               </Button>
               <Button
