@@ -86,6 +86,8 @@ export const subscriptionApi = {
   },
 };
 
+export const paymentApi = subscriptionApi;
+
 // ============================================================================
 // Razorpay Checkout Helper
 // ============================================================================
