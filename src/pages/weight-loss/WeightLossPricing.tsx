@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import Footer from '@/components/landing/Footer';
+import { Footer } from '@/components/landing/Footer';
 import { paymentApi } from '@/api/endpoints/subscription';
 
 export const WeightLossPricing: React.FC = () => {

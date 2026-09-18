@@ -13,8 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import Footer from '@/components/landing/Footer';
+import { Footer } from '@/components/landing/Footer';
 
 export const WeightLossLanding: React.FC = () => {
   // BMI Quick Preview Calculator state
