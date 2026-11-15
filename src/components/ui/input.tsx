@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export interface InputProps extends React.ComponentProps<"input"> {
   icon?: React.ReactNode;
-  suffix?: string;
+  suffix?: React.ReactNode;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
