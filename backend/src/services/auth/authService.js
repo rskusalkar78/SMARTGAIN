@@ -18,7 +18,8 @@ class AuthService {
     const payload = {
       userId: user._id,
       email: user.email,
-      name: user.profile.name
+      name: user.profile?.name || user.name || 'User',
+      role: user.role || (user.subscription?.currentPlan ? user.subscription.currentPlan : 'user')
     };
 
     return jwt.sign(payload, this.jwtSecret, {
@@ -59,19 +60,24 @@ class AuthService {
    */
   async registerUser(userData) {
     try {
+      // Normalize email
+      const normalizedEmail = (userData.email || '').trim().toLowerCase();
+
       // Check if user already exists
-      const existingUser = await User.findByEmail(userData.email);
+      const existingUser = await User.findByEmail(normalizedEmail);
       if (existingUser) {
         throw new Error('User with this email already exists');
       }
 
-      // Map root-level name to profile.name for the Mongoose model, preserving other fields
-      const { name, ...rest } = userData;
+      // Map root-level fullName or name to profile.name for the Mongoose model
+      const { name, fullName, ...rest } = userData;
+      const resolvedName = (fullName || name || userData.profile?.name || '').trim();
       const mappedData = {
         ...rest,
+        email: normalizedEmail,
         profile: {
           ...(userData.profile || {}),
-          name: name || (userData.profile && userData.profile.name)
+          name: resolvedName
         }
       };
 
@@ -111,8 +117,11 @@ class AuthService {
    */
   async authenticateUser(email, password) {
     try {
+      // Normalize email
+      const normalizedEmail = (email || '').trim().toLowerCase();
+
       // Find user by email
-      const user = await User.findByEmail(email);
+      const user = await User.findByEmail(normalizedEmail);
       if (!user) {
         throw new Error('Invalid email or password');
       }

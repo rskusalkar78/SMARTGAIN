@@ -266,13 +266,14 @@ const userSchema = new mongoose.Schema({
   toJSON: {
     transform: function(doc, ret) {
       delete ret.password;
+      delete ret.passwordHash;
+      delete ret.__v;
       return ret;
     }
   }
 });
 
-// Indexes for performance optimization
-userSchema.index({ email: 1 }, { unique: true });
+// Indexes for performance optimization (email is already indexed via unique: true)
 userSchema.index({ 'profile.name': 1 });
 userSchema.index({ createdAt: -1 });
 userSchema.index({ 'calculations.lastCalculated': -1 });

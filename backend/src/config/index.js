@@ -36,7 +36,14 @@ export const config = {
   security: {
     rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS, 10) || 900000, // 15 minutes
     rateLimitMaxRequests: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS, 10) || 100,
-    corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173'
+    corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:8080',
+    corsOrigins: [
+      'http://localhost:8080',
+      'http://127.0.0.1:8080',
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map(s => s.trim()) : [])
+    ]
   },
 
   // Logging configuration

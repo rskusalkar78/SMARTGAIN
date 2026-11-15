@@ -30,8 +30,16 @@ function createApp() {
   }));
 
   // CORS configuration
+  const allowedOrigins = config.security.corsOrigins || [config.security.corsOrigin];
   app.use(cors({
-    origin: config.security.corsOrigin,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
@@ -86,8 +94,9 @@ function createApp() {
     });
   });
 
-  // API routes
+  // API routes (support both /api/v1 and /api)
   app.use(`/api/${config.server.apiVersion}`, routes);
+  app.use('/api', routes);
 
   // Handle 404 errors
   app.all('*', (req, res, next) => {

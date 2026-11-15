@@ -72,7 +72,7 @@ class Database {
           return this.connection;
         } catch (memError) {
           logger.error('MongoDB (In-Memory) connection fallback failed:', memError);
-          return null;
+          throw new Error(`MongoDB connection failed: ${error.message} (In-Memory fallback failed: ${memError.message})`);
         }
       }
       

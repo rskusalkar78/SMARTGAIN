@@ -23,10 +23,17 @@ export const registerSchema = Joi.object({
   name: Joi.string()
     .trim()
     .max(100)
-    .required()
+    .optional()
     .messages({
-      'string.max': 'Name cannot exceed 100 characters',
-      'any.required': 'Name is required'
+      'string.max': 'Name cannot exceed 100 characters'
+    }),
+
+  fullName: Joi.string()
+    .trim()
+    .max(100)
+    .optional()
+    .messages({
+      'string.max': 'Full name cannot exceed 100 characters'
     }),
   
   profile: Joi.object({
@@ -133,6 +140,10 @@ export const registerSchema = Joi.object({
       })
   }).optional()
 }).custom((value, helpers) => {
+  const resolvedName = value.name || value.fullName || value.profile?.name;
+  if (!resolvedName || !resolvedName.trim()) {
+    return helpers.message('Name is required');
+  }
   // Custom validation: target weight must be greater than current weight
   if (value.profile?.targetWeight && value.profile?.currentWeight && 
       value.profile.targetWeight <= value.profile.currentWeight) {

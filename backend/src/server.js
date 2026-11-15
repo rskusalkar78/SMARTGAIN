@@ -23,8 +23,12 @@ async function startServer() {
     }
 
     // Connect to database
-    await database.connect();
-    logger.info('Database connection established');
+    const dbConn = await database.connect();
+    const status = database.getConnectionStatus();
+    if (!dbConn || !status.connected) {
+      throw new Error(`Database connection failed (readyState: ${status.readyState}). Server startup aborted.`);
+    }
+    logger.info('Database connection established', status);
 
     // Create Express app
     const app = createApp();

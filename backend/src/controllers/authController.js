@@ -12,6 +12,8 @@ class AuthController {
       res.status(201).json({
         success: true,
         message: 'User registered successfully',
+        user: result.user,
+        token: result.token,
         data: {
           user: result.user,
           token: result.token
@@ -52,6 +54,8 @@ class AuthController {
       res.status(200).json({
         success: true,
         message: 'Login successful',
+        user: result.user,
+        token: result.token,
         data: {
           user: result.user,
           token: result.token
@@ -86,6 +90,7 @@ class AuthController {
       // User is already attached to req by auth middleware
       res.status(200).json({
         success: true,
+        user: req.user,
         data: {
           user: req.user
         },
@@ -174,6 +179,7 @@ class AuthController {
       res.status(200).json({
         success: true,
         message: 'Token is valid',
+        user: req.user,
         data: {
           user: req.user
         },
