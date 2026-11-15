@@ -112,8 +112,9 @@ apiClient.interceptors.response.use(
     // Log the complete error object for debugging
     console.error('[API Error Details]', error);
 
-    // Handle 401 Unauthorized - Token expired or invalid
-    if (error.response?.status === 401) {
+    // Handle 401 Unauthorized - Token expired or invalid (except on login endpoint)
+    const isLoginRequest = error.config?.url?.includes('/auth/login');
+    if (error.response?.status === 401 && !isLoginRequest) {
       // Clear token
       setAccessToken(null);
       
@@ -123,7 +124,7 @@ apiClient.interceptors.response.use(
       // Don't retry the request, let the auth context handle it
       return Promise.reject(
         new ApiError(
-          'Your session has expired. Please log in again.',
+          'Your session has expired. Please sign in again.',
           401
         )
       );
@@ -134,7 +135,7 @@ apiClient.interceptors.response.use(
       const isOffline = typeof window !== 'undefined' && !window.navigator.onLine;
       const message = isOffline
         ? 'Internet connection lost'
-        : 'Failed to connect to authentication server';
+        : 'Unable to connect to the server. Please try again.';
       return Promise.reject(
         new ApiError(
           message,
@@ -167,23 +168,23 @@ apiClient.interceptors.response.use(
 
     // Map according to specifications
     if (statusCode === 409 || errorMessage.toLowerCase().includes('already registered') || errorMessage.toLowerCase().includes('already exists')) {
-      errorMessage = 'Email already registered';
+      errorMessage = 'An account with this email already exists.';
     } else if (statusCode === 401) {
-      errorMessage = 'Invalid email or password';
+      errorMessage = 'Incorrect email or password.';
     } else if (statusCode === 400) {
       const detailsString = JSON.stringify(backendError?.details || '').toLowerCase();
       const messageString = errorMessage.toLowerCase();
       if (detailsString.includes('email') || messageString.includes('email')) {
-        errorMessage = 'Invalid email';
+        errorMessage = 'Please enter a valid email address.';
       } else if (detailsString.includes('password') || messageString.includes('password')) {
-        errorMessage = 'Weak password';
+        errorMessage = 'Your password does not meet the security requirements.';
       }
     } else if (statusCode >= 500) {
       const lowerMsg = errorMessage.toLowerCase();
       if (lowerMsg.includes('connect') || lowerMsg.includes('mongo') || lowerMsg.includes('database')) {
-        errorMessage = 'Authentication service unavailable';
+        errorMessage = 'Authentication service is temporarily unavailable.';
       } else {
-        errorMessage = 'Server temporarily unavailable';
+        errorMessage = 'Unable to connect to the server. Please try again.';
       }
     }
 

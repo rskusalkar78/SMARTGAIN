@@ -20,8 +20,8 @@ export const authApi = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
     const response = await client.post<any>('/auth/login', credentials);
     return {
-      user: response.data.user,
-      accessToken: response.data.token,
+      user: response.data?.user || response.user,
+      accessToken: response.data?.token || response.token || response.accessToken,
     };
   },
 
@@ -33,8 +33,8 @@ export const authApi = {
   register: async (data: RegisterData): Promise<AuthResponse> => {
     const response = await client.post<any>('/auth/register', data);
     return {
-      user: response.data.user,
-      accessToken: response.data.token,
+      user: response.data?.user || response.user,
+      accessToken: response.data?.token || response.token || response.accessToken,
     };
   },
 
@@ -59,6 +59,6 @@ export const authApi = {
    */
   verify: async (): Promise<User> => {
     const response = await client.get<any>('/auth/verify');
-    return response.data.user;
+    return response.data?.user || response.user || response;
   },
 };
